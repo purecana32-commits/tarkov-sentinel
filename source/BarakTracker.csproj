@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- Le nom du programme sur le disque et dans Windows. Le code garde son nom interne d'origine (BarakTracker). -->
+    <AssemblyName>TarkovSentinel</AssemblyName>
+    <RootNamespace>BarakTracker</RootNamespace>
+    <ApplicationIcon>barak.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>CA1416;NU1701</NoWarn>
+    <!-- Petit programme qui tourne a cote du jeu : memoire au plus juste plutot que debit maximum. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <!-- Ce que Windows montre dans les proprietes du fichier (le numero doit suivre Program.Version). -->
+    <Version>1.5.0</Version>
+    <Product>Tarkov Sentinel</Product>
+    <AssemblyTitle>Tarkov Sentinel</AssemblyTitle>
+    <Description>Tarkov Sentinel - Your Tactical Companion. Carte et quetes pour Escape from Tarkov. Outil non officiel.</Description>
+    <Company>Tarkov Sentinel</Company>
+    <Copyright>Outil gratuit, non officiel, sans lien avec Battlestate Games.</Copyright>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- Version a distribuer (dotnet publish) : le programme cherche d'abord son .NET dans le dossier « dotnet » pose
+         a cote de lui par l'installateur, puis celui de Windows. Sans effet sur un simple « dotnet build ». -->
+    <AppHostDotNetSearch>AppRelative;Global</AppHostDotNetSearch>
+    <AppHostRelativeDotNet>..\dotnet</AppHostRelativeDotNet>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+    <PackageReference Include="System.Speech" Version="9.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="web\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Fichiers de depart (sorties, lieux, cles en francais) : copies dans le dossier de donnees au premier lancement. -->
+    <None Include="depart\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
