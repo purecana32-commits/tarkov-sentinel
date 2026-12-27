@@ -1,0 +1,10 @@
+# Ce qui ne doit jamais partir sur GitHub : donnees, reglages, journaux, sauvegardes, cle de signature.
+/donnees/
+/outils/
+/app/
+installateur/signature.json
+
+# Fichiers de compilation
+bin/
+obj/
+*.user
