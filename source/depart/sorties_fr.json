@@ -1,0 +1,47 @@
+{
+  "_lisezmoi": { "c": "Conditions des sorties. Clé = carte|nom interne de la sortie. c = texte affiché, s = true si la sortie demande quelque chose. Tu peux modifier ce fichier." },
+
+  "customs|ex_customs_pmc_crossroads": { "c": "Simple : rien à faire, si elle est dans ta liste" },
+  "customs|ex_customs_pmc_trailerpark": { "c": "Simple : rien à faire, si elle est dans ta liste" },
+  "customs|ex_customs_pmc_zb1011": { "c": "Simple : rien à faire, si elle est dans ta liste" },
+  "customs|RUAF Roadblock": { "c": "Pas toujours ouverte : il faut le projecteur allumé", "s": true },
+  "customs|ex_customs_pmc_gasstation": { "c": "Pas toujours ouverte : il faut de la fumée verte", "s": true },
+  "customs|ex_customs_pmc_zb1013": { "c": "Clé ZB-1013 + courant (levier de l'entrepôt 4)", "s": true },
+  "customs|ex_customs_pmc_auto": { "c": "Voiture : pas toujours là", "s": true },
+
+  "woods|Outskirts": { "c": "Simple : rien à faire, si elle est dans ta liste" },
+  "woods|UN Roadblock": { "c": "Simple : rien à faire, si elle est dans ta liste" },
+  "woods|un-sec": { "c": "Simple : rien à faire, si elle est dans ta liste" },
+  "woods|RUAF Gate": { "c": "Pas toujours ouverte", "s": true },
+  "woods|ZB-014": { "c": "Il faut la clé ZB-014", "s": true },
+  "woods|ZB-016": { "c": "Pas toujours ouverte : il faut de la fumée verte", "s": true },
+  "woods|South V-Ex": { "c": "Voiture : pas toujours là", "s": true },
+
+  "interchange|ex_interchange_pmc_emercom": { "c": "Simple : rien à faire, si elle est dans ta liste" },
+  "interchange|ex_interchange_pmc_railway": { "c": "Simple : rien à faire, si elle est dans ta liste" },
+  "interchange|Hole Exfill": { "c": "Il faut enlever ton sac à dos", "s": true },
+  "interchange|ex_interchange_pmc_saferoom": { "c": "Courant + carte d'accès Objet n°11SR", "s": true },
+  "interchange|ex_interchange_pmc_auto": { "c": "Voiture : pas toujours là", "s": true },
+
+  "factory|Gate 3": { "c": "Simple : rien à faire" },
+  "factory|Cellars": { "c": "Il faut la clé de la sortie de secours de l'usine", "s": true },
+  "factory|Gate 0": { "c": "Il faut la clé de la sortie de secours de l'usine", "s": true },
+  "factory|Gate m": { "c": "Il faut la clé de la sortie de secours de l'usine", "s": true },
+
+  "reserve|EXFIL_Train": { "c": "Train : il arrive vers la fin du raid, il reste quelques minutes", "s": true },
+  "reserve|EXFIL_Bunker_D2": { "c": "Il faut mettre le courant dans le bunker", "s": true },
+  "reserve|EXFIL_Bunker": { "c": "Il faut actionner le levier (alarme) pour ouvrir la porte", "s": true },
+  "reserve|EXFIL_vent": { "c": "Il faut enlever ton sac à dos", "s": true },
+  "reserve|Alpinist": { "c": "Piolet Red Rebel + paracorde, sans gilet pare-balles", "s": true },
+
+  "shoreline|Tunnel": { "c": "Simple : rien à faire, si elle est dans ta liste" },
+  "shoreline|Road to Customs": { "c": "Simple : rien à faire, si elle est dans ta liste" },
+  "shoreline|RedRebel_alp": { "c": "Piolet Red Rebel + paracorde, sans gilet pare-balles", "s": true },
+  "shoreline|Shorl_V-Ex": { "c": "Voiture : pas toujours là", "s": true },
+
+  "lighthouse|EXFIL_Train": { "c": "Train : il arrive vers la fin du raid, il reste quelques minutes", "s": true },
+  "lighthouse|Alpinist_light": { "c": "Piolet Red Rebel + paracorde, sans gilet pare-balles", "s": true },
+
+  "streets-of-tarkov|E7_car": { "c": "Voiture : pas toujours là", "s": true },
+  "ground-zero|Sandbox_VExit": { "c": "Voiture : pas toujours là", "s": true }
+}

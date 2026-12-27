@@ -1,0 +1,13 @@
+Fichiers de depart de Tarkov Sentinel
+
+Au premier lancement, le programme copie ces trois fichiers dans son dossier de donnees, s'ils n'y sont pas.
+Ensuite il ne les remplace plus : tu peux les corriger a la main.
+
+- sorties_fr.json : la condition de chaque sortie, en francais.
+- lieux_fr.json   : le nom francais des reperes des cartes.
+- cles_fr.json    : ou trouver chaque cle de quete.
+
+D'ou ca vient
+cles_fr.json a ete ecrit a la main d'apres le wiki Escape from Tarkov (escapefromtarkov.fandom.com).
+Les textes de ce wiki sont sous licence CC BY-NC-SA : ce fichier est partage sous la meme licence,
+sans usage commercial. Chaque cle garde le lien vers sa page du wiki.

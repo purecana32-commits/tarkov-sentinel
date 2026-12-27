@@ -1,0 +1,966 @@
+{
+    "_note":  "Où trouver chaque clé de quête. Écrit à la main d'après le wiki (escapefromtarkov.fandom.com), le 25/12/2026. Tu peux corriger ce fichier ; le programme le relit au démarrage.",
+    "66acd6702b17692df20144c0":  {
+                                     "en":  "TerraGroup storage room keycard",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/TerraGroup_storage_room_keycard",
+                                     "sur":  [
+                                                 "les Cultistes"
+                                             ]
+                                 },
+    "5efde6b4f5448336730dbd61":  {
+                                     "en":  "Keycard with a blue marking",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Keycard_with_a_blue_marking",
+                                     "sur":  [
+                                                 "Sanitar"
+                                             ]
+                                 },
+    "5c1d0f4986f7744bb01837fa":  {
+                                     "en":  "TerraGroup Labs keycard (Black)",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/TerraGroup_Labs_keycard_(Black)",
+                                     "sur":  [
+                                                 "les Cultistes",
+                                                 "les Goons"
+                                             ],
+                                     "autres":  [
+                                                    "Dans les caisses d'objets de valeur rares."
+                                                ],
+                                     "troc":  [
+                                                  {
+                                                      "marchand":  "Le Mécano",
+                                                      "niveau":  4,
+                                                      "contre":  [
+                                                                     "5× Batterie militaire 6-STEN-140-M",
+                                                                     "8× Batterie rechargeable Cyclon",
+                                                                     "2× Lecteur RFID UHF",
+                                                                     "1× Cassette à bande magnétique sécurisée"
+                                                                 ],
+                                                      "apres":  "Gunsmith Master - Part 12"
+                                                  }
+                                              ],
+                                     "lieux":  {
+                                                   "factory":  [
+                                                                   "Sur Tagilla (boss)."
+                                                               ],
+                                                   "customs":  [
+                                                                   "Sur Partisan (boss).",
+                                                                   "Dans la « pièce marquée » du grand dortoir (3 niveaux).",
+                                                                   "À l'« arbre à cadeaux » derrière la vieille station-service."
+                                                               ],
+                                                   "woods":  [
+                                                                 "Sur Shturman (boss).",
+                                                                 "Sur Partisan (boss)."
+                                                             ],
+                                                   "shoreline":  [
+                                                                     "Sur Partisan (boss)."
+                                                                 ],
+                                                   "interchange":  [
+                                                                       "Sur Killa (boss).",
+                                                                       "Sur Tagilla (boss)."
+                                                                   ],
+                                                   "reserve":  [
+                                                                   "Sur Glukhar (boss).",
+                                                                   "Dans les « pièces marquées » RB-BK, RB-PKPM et RB-VO."
+                                                               ],
+                                                   "streets-of-tarkov":  [
+                                                                             "Sur Kaban (boss).",
+                                                                             "Dans la « pièce marquée » de l'usine abandonnée.",
+                                                                             "Dans la « pièce marquée » du 13 Chekannaya."
+                                                                         ],
+                                                   "lighthouse":  [
+                                                                      "Sur Partisan (boss)."
+                                                                  ],
+                                                   "the-lab":  [
+                                                                   "Dans le bureau de Kruglov (R22) et dans son coffre-fort.",
+                                                                   "Dans le bloc laboratoire (G22), à côté d'un poste d'ordinateur. Il faut la carte d'accès verte pour entrer.",
+                                                                   "Salle O11, devant le téléphone, sur le bureau avec l'ordinateur, en face du grand dôme orange.",
+                                                                   "Salle O11, sur la grande table de matériel scientifique."
+                                                               ]
+                                               }
+                                 },
+    "59387a4986f77401cc236e62":  {
+                                     "en":  "Dorm room 114 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Dorm_room_114_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "troc":  [
+                                                  {
+                                                      "marchand":  "La Toubib",
+                                                      "niveau":  2,
+                                                      "contre":  [
+                                                                     "1× Bouteille de peroxyde d'hydrogène",
+                                                                     "1× Bouteille de solution saline",
+                                                                     "1× Pile de soins"
+                                                                 ]
+                                                  }
+                                              ]
+                                 },
+    "5938504186f7740991483f30":  {
+                                     "en":  "Dorm room 203 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Dorm_room_203_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "customs":  [
+                                                                   "Dans une tasse rouge, chambre 214 des dortoirs.",
+                                                                   "Entrepôt n° 4 du chantier des grues : sur une table, côté nord du dernier étage.",
+                                                                   "Entrepôt n° 5 du chantier des grues : sur la table avec la lampe, près d'un chariot élévateur.",
+                                                                   "Entrepôt n° 6 près des silos à carburant : sur une table de l'atelier, côté sud du 1er étage."
+                                                               ]
+                                               }
+                                 },
+    "5938603e86f77435642354f4":  {
+                                     "en":  "Dorm room 206 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Dorm_room_206_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "troc":  [
+                                                  {
+                                                      "marchand":  "La Toubib",
+                                                      "niveau":  1,
+                                                      "contre":  [
+                                                                     "7× Pile de soins"
+                                                                 ]
+                                                  }
+                                              ]
+                                 },
+    "5780cf942459777df90dcb72":  {
+                                     "en":  "Dorm room 214 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Dorm_room_214_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "customs":  [
+                                                                   "Entre des palettes, dans un garage marqué du numéro 88, côté est de la carte."
+                                                               ]
+                                               }
+                                 },
+    "63a39f08cd6db0635c197600":  {
+                                     "en":  "Pinewood hotel room 215 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Pinewood_hotel_room_215_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ]
+                                 },
+    "5a13ef0686f7746e5a411744":  {
+                                     "en":  "Health Resort west wing room 219 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Health_Resort_west_wing_room_219_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "shoreline":  [
+                                                                     "Dans le phare de la jetée, au 1er étage, sur une caisse en bois cassée.",
+                                                                     "Sur un tableau à clés, dans le local technique à côté de la chambre 227 de l'aile ouest (station thermale).",
+                                                                     "Sur le tableau à clés près de l'escalier central, au 1er étage de l'aile est (station thermale)."
+                                                                 ]
+                                               }
+                                 },
+    "5a0ee34586f774023b6ee092":  {
+                                     "en":  "Health Resort west wing room 220 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Health_Resort_west_wing_room_220_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "shoreline":  [
+                                                                     "Sur un tableau à clés, dans la réserve reliée à la cuisine, au rez-de-chaussée de la villa ouverte.",
+                                                                     "Sur une étagère de l'entrepôt sud, à la base des contrebandiers.",
+                                                                     "Sur un tableau à clés, chambre 202 de l'aile ouest (station thermale).",
+                                                                     "Par terre sous un tableau à clés, dans le local technique à côté de la chambre 227 de l'aile ouest.",
+                                                                     "Sur le tableau à clés près de l'escalier central, au 1er étage de l'aile est.",
+                                                                     "Par terre sous un tableau à clés près de l'escalier central, au 2e étage de l'aile est."
+                                                                 ]
+                                               }
+                                 },
+    "5780cfa52459777dfb276eb1":  {
+                                     "en":  "Dorm room 220 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Dorm_room_220_key",
+                                     "partout":  [
+                                                     "tiroirs",
+                                                     "vestes",
+                                                     "scavs"
+                                                 ],
+                                     "troc":  [
+                                                  {
+                                                      "marchand":  "La Toubib",
+                                                      "niveau":  2,
+                                                      "contre":  [
+                                                                     "1× Paquet de sarrasin Arseniy",
+                                                                     "1× Tablettes de purification d'eau Aquapeps",
+                                                                     "5× Pile de soins"
+                                                                 ]
+                                                  }
+                                              ],
+                                     "lieux":  {
+                                                   "customs":  [
+                                                                   "Dans un wagon de train, côté ouest de la carte.",
+                                                                   "À l'arrière du camion jaune (celui qui n'est pas détruit), près de l'entrepôt n° 7.",
+                                                                   "Sur une caisse en bois, au 1er étage de l'entrepôt juste à côté de la sortie du bunker ZB-1011.",
+                                                                   "Sur un chariot à outils, dans le petit bâtiment entre les silos nord, près de la sortie ZB-1011."
+                                                               ]
+                                               }
+                                 },
+    "593aa4be86f77457f56379f8":  {
+                                     "en":  "Dorm room 303 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Dorm_room_303_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "troc":  [
+                                                  {
+                                                      "marchand":  "La Toubib",
+                                                      "niveau":  1,
+                                                      "contre":  [
+                                                                     "7× Multiprise triplite",
+                                                                     "3× Ruban adhésif isolant"
+                                                                 ]
+                                                  },
+                                                  {
+                                                      "marchand":  "Prapor",
+                                                      "niveau":  2,
+                                                      "contre":  [
+                                                                     "2× Briquet Zibbo",
+                                                                     "2× Pile D"
+                                                                 ]
+                                                  }
+                                              ],
+                                     "lieux":  {
+                                                   "customs":  [
+                                                                   "Dans l'armoire à clés du bureau du gardien, au petit dortoir (2 niveaux).",
+                                                                   "Dans le véhicule Tigr à côté du poste de contrôle militaire.",
+                                                                   "Dans le casier à armes de la tour du poste de contrôle militaire.",
+                                                                   "Entrepôt n° 6 près des silos à carburant : côté nord du 1er étage, dans une armoire à outils accrochée au mur."
+                                                               ]
+                                               }
+                                 },
+    "5a145d4786f7744cbb6f4a12":  {
+                                     "en":  "Health Resort east wing room 306 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Health_Resort_east_wing_room_306_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "troc":  [
+                                                  {
+                                                      "marchand":  "Peacekeeper",
+                                                      "niveau":  2,
+                                                      "contre":  [
+                                                                     "1× Disque SAS",
+                                                                     "3× Injecteur de morphine",
+                                                                     "1× Carnet"
+                                                                 ]
+                                                  }
+                                              ],
+                                     "lieux":  {
+                                                   "customs":  [
+                                                                   "Dans le bureau du directeur de Tarcone, sur le bureau de la pièce dont on peut forcer la porte."
+                                                               ],
+                                                   "woods":  [
+                                                                 "Sur la table de nuit de la 2e cabane, celle avec le coffre-fort."
+                                                             ],
+                                                   "shoreline":  [
+                                                                     "Sur le bureau avec l'ordinateur, au 1er étage de l'immeuble de bureaux de la jetée.",
+                                                                     "Sur le bureau de la petite pièce à côté de l'entrée du bâtiment administratif (station thermale).",
+                                                                     "Sur un tableau à clés, chambre 202 de l'aile ouest.",
+                                                                     "Par terre sous le tableau à clés, dans le local technique à côté de la chambre 227 de l'aile ouest.",
+                                                                     "Sur le tableau à clés près de l'escalier central, au 1er étage de l'aile est.",
+                                                                     "Par terre sous le tableau à clés près de l'escalier central, au 2e étage de l'aile est."
+                                                                 ]
+                                               }
+                                 },
+    "5a13f46386f7741dd7384b04":  {
+                                     "en":  "Health Resort west wing room 306 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Health_Resort_west_wing_room_306_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "shoreline":  [
+                                                                     "Par terre, près de la roue arrière droite de l'ambulance, juste devant la sortie « Tunnel ».",
+                                                                     "Aux pieds du passager, dans l'ambulance à côté du bus jaune, près de la sortie « Tunnel ».",
+                                                                     "Dans la cour de la villa fermée à clé, sur un brancard à côté de l'ambulance.",
+                                                                     "À l'arrière de l'ambulance garée devant la station thermale."
+                                                                 ],
+                                                   "factory":  [
+                                                                   "Dans un casier, au 1er étage de la zone des bureaux."
+                                                               ]
+                                               }
+                                 },
+    "5a145d7b86f7744cbb6f4a13":  {
+                                     "en":  "Health Resort east wing room 308 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Health_Resort_east_wing_room_308_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "woods":  [
+                                                                 "Cabane n° 1 du camp de bûcherons, sur une table de nuit entre deux lits mis bout à bout. C'est la cabane la plus proche du camion Yotota."
+                                                             ]
+                                               }
+                                 },
+    "5a0eee1486f77402aa773226":  {
+                                     "en":  "Health Resort east wing room 328 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Health_Resort_east_wing_room_328_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "troc":  [
+                                                  {
+                                                      "marchand":  "Le Mécano",
+                                                      "niveau":  2,
+                                                      "contre":  [
+                                                                     "2× Ventilateur de processeur",
+                                                                     "2× Circuit imprimé",
+                                                                     "4× Pile AA"
+                                                                 ]
+                                                  }
+                                              ],
+                                     "lieux":  {
+                                                   "shoreline":  [
+                                                                     "Sur une table sur l'île, à côté d'un moteur de bateau.",
+                                                                     "Sur une table dans la centrale hydroélectrique.",
+                                                                     "Sur un tableau à clés, chambre 202 de l'aile ouest (station thermale).",
+                                                                     "Par terre sous un tableau à clés, dans le local technique à côté de la chambre 227 de l'aile ouest.",
+                                                                     "Sur le tableau à clés près de l'escalier central, au 1er étage de l'aile est.",
+                                                                     "Par terre sous un tableau à clés près de l'escalier central, au 2e étage de l'aile est."
+                                                                 ]
+                                               }
+                                 },
+    "664d4b0103ef2c61246afb56":  {
+                                     "en":  "Dorm overseer key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Dorm_overseer_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "shoreline":  [
+                                                                     "À l'un de quatre endroits de la base des contrebandiers. Une clé y apparaît à chaque raid."
+                                                                 ]
+                                               }
+                                 },
+    "63a39e1d234195315d4020bd":  {
+                                     "en":  "Primorsky 46-48 skybridge key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Primorsky_46-48_skybridge_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "streets-of-tarkov":  [
+                                                                             "Dans le pub « Brodion », sur l'étagère derrière le comptoir. Une clé y apparaît à chaque raid."
+                                                                         ]
+                                               }
+                                 },
+    "6398fd8ad3de3849057f5128":  {
+                                     "en":  "Backup hideout key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Backup_hideout_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "streets-of-tarkov":  [
+                                                                             "Dans un sac de sport, dans le local électrique derrière le petit cinéma. Elle y est à chaque raid."
+                                                                         ]
+                                               }
+                                 },
+    "5a0eb6ac86f7743124037a28":  {
+                                     "en":  "Cottage back door key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Cottage_back_door_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "troc":  [
+                                                  {
+                                                      "marchand":  "Ragman",
+                                                      "niveau":  3,
+                                                      "contre":  [
+                                                                     "1× Golden rooster figurine",
+                                                                     "5× Chaînette"
+                                                                 ]
+                                                  }
+                                              ],
+                                     "lieux":  {
+                                                   "shoreline":  [
+                                                                     "Dans la cour de la villa fermée à clé, sur les barils attachés ensemble.",
+                                                                     "Sur un tableau à clés, dans la réserve reliée à la cuisine, au rez-de-chaussée de la villa ouverte.",
+                                                                     "Sur un tableau à clés, dans le garage de la maison n° 5, à l'est du village ouest.",
+                                                                     "Sur un tableau à clés, dans la grange de la maison n° 4, à l'est du village ouest."
+                                                                 ]
+                                               }
+                                 },
+    "5ad5d7d286f77450166e0a89":  {
+                                     "en":  "Kiba Arms outer door key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Kiba_Arms_outer_door_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "troc":  [
+                                                  {
+                                                      "marchand":  "La Toubib",
+                                                      "niveau":  4,
+                                                      "contre":  [
+                                                                     "60× Conserve de lait concentré",
+                                                                     "10× Paquet de flocons d'avoine"
+                                                                 ]
+                                                  }
+                                              ],
+                                     "lieux":  {
+                                                   "interchange":  [
+                                                                       "Dans le bureau de la centrale électrique, sur une boîte de l'étagère en métal à côté de l'armoire.",
+                                                                       "Au campement du magasin Goshan, derrière les deux tentes."
+                                                                   ]
+                                               }
+                                 },
+    "5addaffe86f77470b455f900":  {
+                                     "en":  "Kiba Arms inner grate door key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Kiba_Arms_inner_grate_door_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ]
+                                 },
+    "64ccc246ff54fb38131acf29":  {
+                                     "en":  "X-ray room key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/X-ray_room_key",
+                                     "partout":  [
+                                                     "tiroirs",
+                                                     "vestes",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "streets-of-tarkov":  [
+                                                                             "À plusieurs endroits de la clinique vétérinaire.",
+                                                                             "À plusieurs endroits de la polyclinique."
+                                                                         ]
+                                               }
+                                 },
+    "6582dbe43a2e5248357dbe9a":  {
+                                     "en":  "\"Negotiation\" room key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/%22Negotiation%22_room_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "streets-of-tarkov":  [
+                                                                             "Dans le bureau du milieu, dans l'immeuble Zmeisky 6."
+                                                                         ]
+                                               }
+                                 },
+    "64ccc206793ca11c8f450a38":  {
+                                     "en":  "TerraGroup meeting room key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/TerraGroup_meeting_room_key",
+                                     "partout":  [
+                                                     "tiroirs",
+                                                     "vestes",
+                                                     "scavs"
+                                                 ]
+                                 },
+    "6582dbf0b8d7830efc45016f":  {
+                                     "en":  "Relaxation room key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Relaxation_room_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "streets-of-tarkov":  [
+                                                                             "À plusieurs endroits de l'immeuble Zmeisky 6. Une clé y apparaît à chaque raid."
+                                                                         ]
+                                               }
+                                 },
+    "679bab714e9ca6b3d80586b4":  {
+                                     "en":  "Corpse room key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Corpse_room_key",
+                                     "lieux":  {
+                                                   "the-labyrinth":  [
+                                                                         "Sur l'Ombre de Tagilla (boss).",
+                                                                         "À l'un de six endroits. Elle apparaît à chaque raid."
+                                                                     ]
+                                               }
+                                 },
+    "5448ba0b4bdc2d02308b456c":  {
+                                     "en":  "Factory emergency exit key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Factory_emergency_exit_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "customs":  [
+                                                                   "Sur une table à côté de la télé cassée, dans le bureau du gardien du grand dortoir (3 niveaux).",
+                                                                   "Dans un casier bleu de l'entrepôt n° 7."
+                                                               ]
+                                               }
+                                 },
+    "5c1e2d1f86f77431e9280bee":  {
+                                     "en":  "TerraGroup Labs weapon testing area key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/TerraGroup_Labs_weapon_testing_area_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "the-lab":  [
+                                                                   "Au premier niveau, salle R15 (salle de sport), sur un tabouret.",
+                                                                   "Au deuxième niveau, salle B21 (au-dessus de la salle des serveurs B12), sur le plan de travail de la cuisine.",
+                                                                   "En bas d'une étagère, à gauche de l'entrée de la salle R23."
+                                                               ]
+                                               }
+                                 },
+    "5937ee6486f77408994ba448":  {
+                                     "en":  "Machinery key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Machinery_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "customs":  [
+                                                                   "Dans les vestes bleues de la chambre 205 du grand dortoir (3 niveaux). Elle y est à chaque raid."
+                                                               ]
+                                               }
+                                 },
+    "63a397d3af870e651d58e65b":  {
+                                     "en":  "Car dealership closed section key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Car_dealership_closed_section_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "streets-of-tarkov":  [
+                                                                             "Sur Kaban (boss)."
+                                                                         ]
+                                               }
+                                 },
+    "62987da96188c076bc0d8c51":  {
+                                     "en":  "Operating room key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Operating_room_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "lighthouse":  [
+                                                                      "Bâtiment n° 1 de la station d'épuration, dans les laboratoires du rez-de-chaussée.",
+                                                                      "Bâtiment n° 2 de la station d'épuration, par terre dans le bureau de droite, à l'étage.",
+                                                                      "Bâtiment n° 2 de la station d'épuration, sur un bureau dans le bureau de gauche, à l'étage.",
+                                                                      "Bâtiment n° 3 de la station d'épuration, sur une étagère dans le bureau de droite, à l'étage.",
+                                                                      "Bâtiment n° 3 de la station d'épuration, sur une étagère murale dans le dortoir des Rogues."
+                                                                  ]
+                                               }
+                                 },
+    "5a0dc95c86f77452440fc675":  {
+                                     "en":  "Health Resort west wing office room 112 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Health_Resort_west_wing_office_room_112_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "troc":  [
+                                                  {
+                                                      "marchand":  "La Toubib",
+                                                      "niveau":  3,
+                                                      "contre":  [
+                                                                     "4× Pile de soins"
+                                                                 ]
+                                                  }
+                                              ],
+                                     "lieux":  {
+                                                   "shoreline":  [
+                                                                     "Sur un siège d'un bus, au dépôt de bus.",
+                                                                     "Sur un bureau, chambre 105 de l'aile ouest (station thermale).",
+                                                                     "Sur un tableau à clés, chambre 202 de l'aile ouest.",
+                                                                     "Par terre sous un tableau à clés, dans le local technique à côté de la chambre 227 de l'aile ouest.",
+                                                                     "Par terre dans le couloir, devant la chambre 112 de l'aile est.",
+                                                                     "Sur le tableau à clés près de l'escalier central, au 1er étage de l'aile est.",
+                                                                     "Par terre sous un tableau à clés près de l'escalier central, au 2e étage de l'aile est."
+                                                                 ]
+                                               }
+                                 },
+    "5eff09cd30a7dc22fd1ddfed":  {
+                                     "en":  "Health Resort office key with a blue tape",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Health_Resort_office_key_with_a_blue_tape",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "sur":  [
+                                                 "Sanitar"
+                                             ]
+                                 },
+    "6582dc5740562727a654ebb1":  {
+                                     "en":  "Real estate agency office room key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Real_estate_agency_office_room_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "streets-of-tarkov":  [
+                                                                             "Au rez-de-chaussée de l'agence immobilière, sur un tableau à clés derrière l'accueil."
+                                                                         ]
+                                               }
+                                 },
+    "62987c658081af308d7558c6":  {
+                                     "en":  "Radar station commandant room key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Radar_station_commandant_room_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ]
+                                 },
+    "5ad5cfbd86f7742c825d6104":  {
+                                     "en":  "OLI logistics department office key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/OLI_logistics_department_office_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "troc":  [
+                                                  {
+                                                      "marchand":  "Jaeger",
+                                                      "niveau":  3,
+                                                      "contre":  [
+                                                                     "4× Allumettes tempête",
+                                                                     "2× Briquet tempête SurvL",
+                                                                     "1× Gel combustible"
+                                                                 ]
+                                                  }
+                                              ],
+                                     "lieux":  {
+                                                   "customs":  [
+                                                                   "Dans le coffre de la voiture bleue, juste à côté du raccourci entre la zone de l'usine et la nouvelle station-service."
+                                                               ]
+                                               }
+                                 },
+    "63a399193901f439517cafb6":  {
+                                     "en":  "Car dealership director's office room key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Car_dealership_director's_office_room_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ]
+                                 },
+    "5780d0532459777a5108b9a2":  {
+                                     "en":  "Tarcone Director's office key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Tarcone_Director's_office_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "troc":  [
+                                                  {
+                                                      "marchand":  "La Toubib",
+                                                      "niveau":  1,
+                                                      "contre":  [
+                                                                     "1× Canette de thé glacé \"Ice Green\"",
+                                                                     "2× Biscuits militaires",
+                                                                     "1× Conserve de purée de courge"
+                                                                 ]
+                                                  },
+                                                  {
+                                                      "marchand":  "La Toubib",
+                                                      "niveau":  2,
+                                                      "contre":  [
+                                                                     "4× Collier doré"
+                                                                 ]
+                                                  }
+                                              ],
+                                     "lieux":  {
+                                                   "customs":  [
+                                                                   "Sur une étagère, dans l'un des baraquements au sud-ouest de l'entrepôt rouge Paradigm. Une clé y apparaît à chaque raid.",
+                                                                   "Sur une étagère en métal, dans la réserve de la nouvelle station-service.",
+                                                                   "Entrepôt n° 3 du chantier des grues : par terre à côté du cadavre.",
+                                                                   "Entrepôt n° 5 du chantier des grues : sur l'étagère avec les bidons d'eau, à côté de la camionnette bleue.",
+                                                                   "Dans l'armoire à clés du bureau du gardien, au petit dortoir (2 niveaux)."
+                                                               ]
+                                               }
+                                 },
+    "6761a6f90575f25e020816a4":  {
+                                     "en":  "Company director's room key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Company_director's_room_key",
+                                     "partout":  [
+                                                     "tiroirs",
+                                                     "vestes",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "customs":  [
+                                                                   "Par terre à côté de sacs-poubelle, en face de l'escalier, au 2e étage du grand dortoir (3 niveaux).",
+                                                                   "À l'arrière de la camionnette blanche, à gauche de l'entrée de la nouvelle station-service.",
+                                                                   "Par terre, à côté du trou dans le mur entre le chantier des grues et la nouvelle station-service."
+                                                               ]
+                                               }
+                                 },
+    "64ccc1fe088064307e14a6f7":  {
+                                     "en":  "Beluga restaurant director key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Beluga_restaurant_director_key",
+                                     "partout":  [
+                                                     "tiroirs",
+                                                     "vestes",
+                                                     "scavs"
+                                                 ]
+                                 },
+    "63a39c7964283b5e9c56b280":  {
+                                     "en":  "Concordia security room key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Concordia_security_room_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ]
+                                 },
+    "63a39fc0af870e651d58e6ae":  {
+                                     "en":  "Chekannaya 15 apartment key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Chekannaya_15_apartment_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ]
+                                 },
+    "5938144586f77473c2087145":  {
+                                     "en":  "Portable bunkhouse key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Portable_bunkhouse_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "troc":  [
+                                                  {
+                                                      "marchand":  "La Toubib",
+                                                      "niveau":  1,
+                                                      "contre":  [
+                                                                     "1× Brique de jus multivitaminé \"Vita\"",
+                                                                     "1× Brique de lait",
+                                                                     "1× Papier toilette"
+                                                                 ]
+                                                  }
+                                              ],
+                                     "lieux":  {
+                                                   "factory":  [
+                                                                   "Par terre sous une veste, dans la pièce fermée à clé à côté du bureau. Il faut la clé de la sortie de secours de l'usine. Elle y apparaît rarement."
+                                                               ]
+                                               }
+                                 },
+    "5913611c86f77479e0084092":  {
+                                     "en":  "Trailer park portable cabin key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Trailer_park_portable_cabin_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "customs":  [
+                                                                   "Dans l'armoire à clés du bureau du gardien, au petit dortoir (2 niveaux)."
+                                                               ]
+                                               }
+                                 },
+    "63a39f6e64283b5e9c56b289":  {
+                                     "en":  "Iron gate key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Iron_gate_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ]
+                                 },
+    "593962ca86f774068014d9af":  {
+                                     "en":  "Unknown key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Unknown_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "customs":  [
+                                                                   "Sur un scav mort, dans un buisson derrière les garages. Une clé y apparaît à chaque raid."
+                                                               ]
+                                               }
+                                 },
+    "64ccc25f95763a1ae376e447":  {
+                                     "en":  "Mysterious room marked key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Mysterious_room_marked_key",
+                                     "partout":  [
+                                                     "tiroirs",
+                                                     "vestes",
+                                                     "scavs"
+                                                 ]
+                                 },
+    "63a3a93f8a56922e82001f5d":  {
+                                     "en":  "Abandoned factory marked key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Abandoned_factory_marked_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ]
+                                 },
+    "5d947d4e86f774447b415895":  {
+                                     "en":  "RB-KSM key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/RB-KSM_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ]
+                                 },
+    "5d80c6c586f77440351beef1":  {
+                                     "en":  "RB-OB key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/RB-OB_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "reserve":  [
+                                                                   "À plusieurs endroits de la salle de réunion, au 2e étage du centre de contrôle aérien (bâtiment du roi blanc)."
+                                                               ]
+                                               }
+                                 },
+    "5d80ccac86f77470841ff452":  {
+                                     "en":  "RB-ORB1 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/RB-ORB1_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "reserve":  [
+                                                                   "Au fond du tunnel, dans la salle des douches, sur le boîtier à clés au mur à côté de la porte."
+                                                               ]
+                                               }
+                                 },
+    "5d80ccdd86f77474f7575e02":  {
+                                     "en":  "RB-ORB2 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/RB-ORB2_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "autres":  [
+                                                    "Dans la caisse de Shturman, sur Bois."
+                                                ],
+                                     "lieux":  {
+                                                   "woods":  [
+                                                                 "Près du char, à la sortie « Portail RUAF », sur un morceau de mur en béton où il est écrit « HELP »."
+                                                             ],
+                                                   "reserve":  [
+                                                                   "Dans un casier du vestiaire, dans le tunnel qui relie la station radar à la caserne du pion blanc.",
+                                                                   "À plusieurs endroits de la grande salle, au 1er étage de la caserne du pion blanc."
+                                                               ]
+                                               }
+                                 },
+    "5d80cd1a86f77402aa362f42":  {
+                                     "en":  "RB-ORB3 key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/RB-ORB3_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "customs":  [
+                                                                   "Sur le siège passager avant du véhicule Tigr le plus proche du pont."
+                                                               ],
+                                                   "reserve":  [
+                                                                   "À plusieurs endroits de la grande salle, au rez-de-chaussée de la caserne du pion blanc."
+                                                               ]
+                                               }
+                                 },
+    "5d947d3886f774447b415893":  {
+                                     "en":  "RB-SMP key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/RB-SMP_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ]
+                                 },
+    "5d9f1fa686f774726974a992":  {
+                                     "en":  "RB-ST key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/RB-ST_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "reserve":  [
+                                                                   "À plusieurs endroits du réfectoire, au 2e étage du bâtiment de réparation (bâtiment du cavalier noir)."
+                                                               ]
+                                               }
+                                 },
+    "64d4b23dc1b37504b41ac2b6":  {
+                                     "en":  "Rusted bloody key",
+                                     "wiki":  "https://escapefromtarkov.fandom.com/wiki/Rusted_bloody_key",
+                                     "partout":  [
+                                                     "vestes",
+                                                     "tiroirs",
+                                                     "scavs"
+                                                 ],
+                                     "lieux":  {
+                                                   "streets-of-tarkov":  [
+                                                                             "Dans le centre commercial Klimov, au rez-de-chaussée, sur un panneau à crochets sous les escalators. Elle peut être aux deux endroits dans le même raid."
+                                                                         ]
+                                               }
+                                 }
+}
