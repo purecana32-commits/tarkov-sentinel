@@ -2,6 +2,20 @@
 
 Ce qui change à chaque version. La plus récente est en haut.
 
+## 1.7 — 28 décembre 2026
+
+Par quelle quête commencer. Version d'essai : elle n'a tourné que sur un seul PC, et le plan numéroté n'a pas encore servi dans un vrai raid.
+
+- **Tes quêtes sont numérotées.** Le 1 est à faire en premier. C'est le même numéro partout : le plan, les cartes de quête, la fiche d'une quête, le briefing du raid.
+- **« Ton plan »**, en haut de l'onglet Quêtes, se lit de haut en bas : rends les quêtes finies, remets les objets, prends tes nouvelles quêtes, les clés à avoir, puis raid 1, raid 2, raid 3.
+- Chaque raid du plan montre sa carte et ses quêtes. Une coche dit quand la quête se finit dans ce raid.
+- Ensuite viennent les quêtes à faire « en passant » sur n'importe quelle carte, et en dernier celles qu'une clé manquante bloque.
+- Chaque quête dit pourquoi elle est là : elle ouvre un marchand, débloque d'autres quêtes, ouvre des achats, est presque finie, rapporte beaucoup d'expérience.
+- La fiche d'une quête montre ce qu'elle rapporte : l'expérience, le marchand ou les achats qu'elle ouvre.
+- Une quête où il faut remettre des objets **trouvés en raid** n'est plus rangée dans « se finit sans raid ».
+- Téléphone : le panneau du guide est replié pendant le raid. Il garde l'essentiel sur une ligne et laisse la place à la carte ; un toucher le déplie.
+- Mise à jour depuis la 1.6 : lance le Setup par-dessus, tes quêtes et tes réglages sont gardés.
+
 ## 1.6 — 28 décembre 2026
 
 Les cartes qui manquaient. Version d'essai, comme la 1.5 : elle n'a tourné que sur un seul PC.

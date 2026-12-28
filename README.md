@@ -21,6 +21,7 @@ Tarkov, c'est dur : on se perd, on ne sait pas où est la quête, ni par où sor
 - **Où aller** : il te guide vers tes objectifs de quête, dans le bon ordre.
 - **Par où sortir** : il lit tes sorties du raid et te garde une sortie de secours.
 - **Il te parle** : une voix en français t'annonce la direction, les dangers, la sortie.
+- **Par quelle quête commencer** : tes quêtes sont numérotées. Le 1 est à faire en premier. Un plan te dit quel raid lancer, puis le suivant.
 - **Tes quêtes** : ce qu'il reste à faire, les clés à avoir, les photos des lieux. PvE ou PvP, il change tout seul.
 - **Tes balles** : quoi acheter selon le niveau de tes marchands.
 - **Sur ton deuxième écran ou ton téléphone** : rien ne se pose par-dessus le jeu.
@@ -48,7 +49,7 @@ Il n'y a rien à régler, tout se fait tout seul :
 Pour vérifier que le fichier est bien celui d'origine, compare son empreinte SHA-256 avec celle écrite sur la page de téléchargement :
 
 ```powershell
-Get-FileHash .\TarkovSentinel-Setup-1.6.exe
+Get-FileHash .\TarkovSentinel-Setup-1.7.exe
 ```
 
 Il te faut : Windows 10 ou 11 (64 bits), et le jeu **en français**.
@@ -111,6 +112,7 @@ Le code est public ici : tout le monde peut vérifier.
 - Tout est en français. La lecture des listes (quêtes, sorties) a été réglée sur un écran 2560×1440 avec le jeu en français. Sur un autre écran ou dans une autre langue, ce n'est pas vérifié.
 - Le programme ne voit pas ton inventaire, ton argent, ni le niveau de tes marchands : c'est toi qui lui dis.
 - Les trajets sont en ligne droite : il ne connaît pas les murs.
+- L'ordre des quêtes est un conseil, calculé avec ce que les données publiques disent : il ne connaît ni ton niveau de jeu, ni ton équipement, ni les joueurs en face. Le plan numéroté (version 1.7) a passé tous les essais, mais n'a pas encore servi dans un vrai raid.
 - Phare et Rues de Tarkov n'ont pas d'image satellite : le plan dessiné reste pour ces deux cartes.
 - Le labo, Le labyrinthe et Brise-glace n'ont pas de plan dessiné : sans Internet la première fois, on ne voit que les marques.
 - End of the Line n'est pas dans le programme : les données publiques ne donnent ni son image ni ses sorties.
