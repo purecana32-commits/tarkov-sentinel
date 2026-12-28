@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img" aria-label="Logo BARAKOUDA : un barracuda">
+  <title>BARAKOUDA</title>
+  <defs>
+    <linearGradient id="corps" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc778"/>
+      <stop offset="1" stop-color="#e08a1e"/>
+    </linearGradient>
+    <clipPath id="dansLeCorps">
+      <path d="M172,110 C232,96 292,86 342,86 C402,86 452,92 492,100 L552,114 L488,125 L564,127 C534,140 486,150 432,152 C362,156 282,150 172,130 Z"/>
+    </clipPath>
+  </defs>
+
+  <rect width="720" height="300" rx="28" fill="#0c0f12"/>
+  <rect x="7" y="7" width="706" height="286" rx="22" fill="none" stroke="#33250f" stroke-width="2"/>
+
+  <g transform="translate(28,24)">
+    <!-- nageoires -->
+    <g fill="#c9791a">
+      <path d="M182,110 L100,66 C122,96 128,110 130,120 C128,130 122,144 100,174 L182,130 Z"/>
+      <path d="M350,88 L374,54 L402,89 Z"/>
+      <path d="M232,100 L244,70 L278,94 Z"/>
+      <path d="M236,146 L248,174 L282,150 Z"/>
+      <path d="M368,153 L382,178 L404,152 Z"/>
+    </g>
+
+    <!-- corps -->
+    <path fill="url(#corps)" d="M172,110 C232,96 292,86 342,86 C402,86 452,92 492,100 L552,114 L488,125 L564,127 C534,140 486,150 432,152 C362,156 282,150 172,130 Z"/>
+
+    <g clip-path="url(#dansLeCorps)">
+      <!-- barres du dos -->
+      <g fill="#a8620f" opacity="0.6">
+        <path d="M222,96 l-9,26 h10 l9,-26 Z"/>
+        <path d="M262,90 l-9,26 h10 l9,-26 Z"/>
+        <path d="M302,86 l-9,26 h10 l9,-26 Z"/>
+        <path d="M342,84 l-9,26 h10 l9,-26 Z"/>
+        <path d="M382,85 l-9,26 h10 l9,-26 Z"/>
+        <path d="M422,88 l-9,26 h10 l9,-26 Z"/>
+      </g>
+      <!-- ventre clair -->
+      <path fill="#fff3d6" opacity="0.38" d="M172,130 C282,150 362,156 432,152 C486,150 534,140 564,127 L560,121 C520,133 470,139 430,140 C360,143 280,137 172,121 Z"/>
+    </g>
+
+    <!-- ouïe et nageoire de côté -->
+    <path d="M474,99 C464,112 464,132 476,147" fill="none" stroke="#0c0f12" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+    <path fill="#a8620f" d="M452,126 L418,150 L456,141 Z"/>
+
+    <!-- œil -->
+    <circle cx="512" cy="109" r="7.5" fill="#f4efe2"/>
+    <circle cx="513.5" cy="109" r="3.6" fill="#0c0f12"/>
+
+    <!-- dents -->
+    <g fill="#f4efe2">
+      <path d="M548,114.7 L544,120.6 L540,116.1 Z"/>
+      <path d="M536,116.8 L532,122.4 L528,118.1 Z"/>
+      <path d="M524,118.8 L520,124.2 L516,120.2 Z"/>
+      <path d="M512,120.9 L508,125.2 L504,122.3 Z"/>
+      <path d="M556,126.8 L552,121.6 L548,126.6 Z"/>
+      <path d="M542,126.4 L538,121.8 L534,126.2 Z"/>
+      <path d="M530,126.1 L526,122.6 L522,125.9 Z"/>
+    </g>
+  </g>
+
+  <text x="365" y="262" text-anchor="middle" font-family="'Segoe UI', Arial, Helvetica, sans-serif" font-weight="800" font-size="46" letter-spacing="10" fill="#e9edf0">BARAKOUDA</text>
+</svg>
