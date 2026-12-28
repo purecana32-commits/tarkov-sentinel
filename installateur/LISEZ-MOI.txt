@@ -1,0 +1,62 @@
+TARKOV SENTINEL {VERSION}
+Your Tactical Companion — Anticipe. Oriente-toi. Survis.
+
+Outil gratuit et non officiel, sans lien avec Battlestate Games.
+Version d'essai : il reste des défauts. Dis-moi ce qui ne va pas.
+
+
+INSTALLER
+---------
+1. Double-clique sur TarkovSentinel-Setup-{VERSION}.exe.
+
+2. Windows peut afficher « Windows a protégé votre ordinateur ».
+   C'est normal : le fichier n'a pas encore de signature officielle (elle est payante).
+   C'est toi qui décides. Si tu fais confiance à la personne qui te l'a donné :
+   « Informations complémentaires », puis « Exécuter quand même ».
+   Ne coupe jamais ton antivirus pour l'installer.
+
+   Pour vérifier que le fichier est bien celui d'origine, compare son empreinte avec
+   celle du fichier .sha256.txt. Dans PowerShell :
+       Get-FileHash .\TarkovSentinel-Setup-{VERSION}.exe
+
+3. Clique « Installer ». Il n'y a rien d'autre à régler :
+   - il s'installe dans ton dossier personnel (pas besoin d'être administrateur) ;
+   - s'il manque « .NET 10 » de Microsoft, il le télécharge chez Microsoft (environ 90 Mo),
+     vérifie la signature de Microsoft sur chaque fichier, et le range avec le programme ;
+   - il trouve le jeu (Steam ou lanceur BSG) et SPT tout seul, même sur un autre disque ;
+   - si son port est déjà pris par un autre programme, il en prend un autre ;
+   - la touche F9 fait passer la carte devant le jeu (si F9 est prise, il en choisit une autre et te le dit) ;
+   - si la capture d'écran du jeu n'a pas de touche qui marche, il met F10 pour toi :
+     seulement quand le jeu est fermé, et il garde une copie du réglage d'avant.
+     Tu peux décocher cette case à l'installation, ou la couper plus tard dans les réglages.
+
+4. À la fin, il vérifie tout seul que le programme démarre. Si ça ne marche pas, il te le dit
+   et ne laisse rien à moitié installé.
+
+
+CE QUE LE PROGRAMME FAIT, ET CE QU'IL NE FAIT PAS
+-------------------------------------------------
+- Il lit des fichiers : les journaux du jeu, les captures d'écran que TU fais (touche F10),
+  et les réglages des commandes.
+- Il n'appuie sur aucune touche à ta place. Il ne lit pas la mémoire du jeu. Il ne modifie pas le jeu.
+- La seule chose qu'il écrit côté jeu, c'est la touche de capture (F10), comme expliqué plus haut.
+- Aucun outil de ce genre n'est approuvé par Battlestate Games : tu l'utilises à tes risques.
+
+
+METTRE À JOUR
+-------------
+Lance le nouveau Setup par-dessus. Il garde tes réglages et ta progression.
+Si la nouvelle version ne démarre pas, il remet l'ancienne.
+
+
+DÉSINSTALLER
+------------
+Paramètres de Windows, Applications, Applications installées, « Tarkov Sentinel », Désinstaller.
+
+Tout est enlevé : le programme, tes réglages, ta progression, les sauvegardes, les journaux,
+les raccourcis, le lancement avec Windows, et le .NET rangé avec le programme.
+
+Ce qui reste, parce que ce n'est pas au programme :
+- tes captures d'écran et le jeu ;
+- la touche F10 dans le jeu (tu peux la changer dans le jeu : Paramètres, Commandes) ;
+- quelques préférences d'affichage gardées par ton navigateur (sans importance).
