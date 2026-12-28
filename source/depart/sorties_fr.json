@@ -43,5 +43,17 @@
   "lighthouse|Alpinist_light": { "c": "Piolet Red Rebel + paracorde, sans gilet pare-balles", "s": true },
 
   "streets-of-tarkov|E7_car": { "c": "Voiture : pas toujours là", "s": true },
-  "ground-zero|Sandbox_VExit": { "c": "Voiture : pas toujours là", "s": true }
+  "ground-zero|Sandbox_VExit": { "c": "Voiture : pas toujours là", "s": true },
+
+  "the-lab|lab_Elevator_Cargo": { "c": "Il faut mettre le courant au sous-sol (salle G1), puis appeler l'ascenseur. Il ne sert qu'une fois", "s": true },
+  "the-lab|lab_Elevator_Main": { "c": "Il faut mettre le courant au sous-sol (en face de la salle R4), puis appeler l'ascenseur", "s": true },
+  "the-lab|lab_Elevator_Med": { "c": "Il faut mettre le courant au sous-sol (salle G6), puis appeler l'ascenseur", "s": true },
+  "the-lab|lab_Hangar_Gate": { "c": "Pas toujours ouverte : la porte s'ouvre depuis la cabine B24 (niveau 2 du hangar)", "s": true },
+  "the-lab|lab_Parking_Gate": { "c": "Pas toujours ouverte : la porte s'ouvre depuis la salle Y21 (niveau 2, à côté de R22)", "s": true },
+  "the-lab|lab_Under_Storage_Collector": { "c": "Il faut vider l'eau : bouton à gauche dans la salle B1 (sous-sol), environ 80 secondes", "s": true },
+  "the-lab|lab_Vent": { "c": "Il faut enlever ton sac à dos", "s": true },
+
+  "the-labyrinth|labir_exit": { "c": "Ouverte seulement 15 minutes après le début du raid (on entend une porte s'ouvrir)", "s": true },
+
+  "icebreaker|Heli": { "c": "Il faut tirer une fusée verte en l'air dans la zone de signal : l'hélicoptère arrive peu après", "s": true }
 }
