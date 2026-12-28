@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/purecana32-commits/tarkov-sentinel/releases/latest"><img src="https://img.shields.io/github/downloads/purecana32-commits/tarkov-sentinel/total?label=t%C3%A9l%C3%A9chargements&amp;color=d98e04" alt="Nombre de téléchargements"></a>
-  <a href="https://github.com/purecana32-commits/tarkov-sentinel/stargazers"><img src="https://img.shields.io/github/stars/purecana32-commits/tarkov-sentinel?label=%C3%A9toiles&amp;color=d98e04" alt="Nombre d'étoiles"></a>
+  <a href="https://github.com/purecana32-commits/tarkov-sentinel"><img src="https://img.shields.io/github/stars/purecana32-commits/tarkov-sentinel?label=%C3%A9toiles&amp;color=d98e04" alt="Nombre d'étoiles"></a>
 </p>
 
 **Le compagnon gratuit qui te guide dans Escape from Tarkov (EFT), en français, à la voix** : ta position sur la carte, tes quêtes numérotées, tes sorties, tes balles. Pour le jeu officiel, en PvE comme en PvP ; il sait aussi lire une installation SPT. Outil non officiel, pour Windows.
@@ -89,7 +89,7 @@ Dans le logiciel, le bouton « Tout est prêt ? » te dit si quelque chose manqu
 
 ## 5. Le désinstaller
 
-Paramètres de Windows, Applications, Applications installées, « Tarkov Sentinel », Désinstaller.
+Paramètres de Windows, Applications, Applications installées (sous Windows 10 : « Applications et fonctionnalités »), « Tarkov Sentinel », Désinstaller.
 
 Tout est enlevé : le programme, tes réglages, ta progression, les sauvegardes, les raccourcis, le lancement avec Windows, et le .NET rangé avec le programme.
 

@@ -45,7 +45,7 @@ Tarkov Sentinel **lit des fichiers**, c'est tout. Aucun changement n'est accept�
 
 ## Sortir une nouvelle version
 
-1. Changer le numéro dans `source\Programme\Program.cs`.
+1. Changer le numéro aux deux endroits : `source\Programme\Program.cs` (`Version`) et `source\BarakTracker.csproj` (`<Version>`).
 2. Écrire ce qui change en haut de `NOUVEAUTES.md`.
 3. Fabriquer le Setup avec `installateur\fabriquer.ps1`.
 4. Créer une « Release » avec le Setup et son empreinte SHA-256.
