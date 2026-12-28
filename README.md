@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="images/barakouda.svg" alt="Logo BARAKOUDA : un barracuda" width="420">
+  <img src="images/barakouda.svg" alt="Tarkov Sentinel, compagnon gratuit pour Escape from Tarkov (EFT) — logo BARAKOUDA, un barracuda" width="420">
 </p>
 
 <p align="center">
@@ -8,7 +8,7 @@
   Ça ne coûte rien, et ça aide d'autres joueurs à le trouver.
 </p>
 
-<h1 align="center">Tarkov Sentinel</h1>
+<h1 align="center">Tarkov Sentinel — compagnon Escape from Tarkov (EFT)</h1>
 
 <p align="center">
   <em>Your Tactical Companion — Anticipe. Oriente-toi. Survis.</em><br>
@@ -20,9 +20,14 @@
   <a href="https://github.com/purecana32-commits/tarkov-sentinel/stargazers"><img src="https://img.shields.io/github/stars/purecana32-commits/tarkov-sentinel?label=%C3%A9toiles&amp;color=d98e04" alt="Nombre d'étoiles"></a>
 </p>
 
-**Le compagnon qui te guide dans Escape from Tarkov, en français, à la voix.** Gratuit.
+**Le compagnon gratuit qui te guide dans Escape from Tarkov (EFT), en français, à la voix** : ta position sur la carte, tes quêtes numérotées, tes sorties, tes balles. Pour le jeu officiel, en PvE comme en PvP ; il sait aussi lire une installation SPT. Outil non officiel, pour Windows.
 
-*In English: a free, unofficial companion app for Escape from Tarkov. The whole app (screens, voice, text reading) is in French only.*
+*In English: Tarkov Sentinel is a free, unofficial Escape from Tarkov (EFT) companion app for Windows: a map with your position, a quest tracker with a numbered plan, your extracts, ammo advice and a voice guide. For the official game (PvE and PvP); it can also read an SPT install. It is not an overlay and it does not read the game's memory: it only reads the game's log files and your own screenshots. The whole app (screens, voice, text reading) is in French only.*
+
+<p align="center">
+  <img src="images/apercu-pc.jpg" alt="Tarkov Sentinel pendant un raid Escape from Tarkov : carte satellite de l'Échangeur, position du joueur, trajet conseillé, quêtes et sorties" width="784"><br>
+  <em>Pendant un raid : ta position, le trajet conseillé, tes quêtes et tes sorties. (Image d'essai ; carte de tarkov.dev.)</em>
+</p>
 
 ## 1. À quoi ça sert
 
