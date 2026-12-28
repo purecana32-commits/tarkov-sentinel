@@ -115,7 +115,7 @@ Le code est public ici : tout le monde peut vérifier.
 - Le labo, Le labyrinthe et Brise-glace n'ont pas de plan dessiné : sans Internet la première fois, on ne voit que les marques.
 - End of the Line n'est pas dans le programme : les données publiques ne donnent ni son image ni ses sorties.
 - Le Setup n'est pas signé : Windows prévient à l'ouverture.
-- Le téléchargement de .NET par le Setup n'a été essayé qu'avec un faux serveur. Windows sur processeur ARM : pas prévu.
+- Le téléchargement de .NET chez Microsoft par le Setup a été essayé pour de vrai le 28 décembre 2026, mais sur un seul PC. Windows sur processeur ARM : pas prévu.
 - Il sait aussi lire une installation SPT. Essayé avec SPT 4.1 ; pas encore vérifié avec SPT 5.0.
 
 ## 9. Un bug, une idée, une question
