@@ -5,7 +5,8 @@ public class BriefingInfo
 {
     public string Carte, Conseille;
     public int Duree, Mines;
-    public List<(string nom, int n)> Quetes = new();
+    /// <summary>Les quêtes à avancer sur cette carte, dans l'ordre conseillé. n = objectifs à faire ici ; no = le numéro de la quête (0 : pas de numéro).</summary>
+    public List<(string nom, int n, int no)> Quetes = new();
     public List<string> Sac = new(), Boss = new(), BossNoms = new();
     /// <summary>Les clés que les objectifs d'ici demandent. statut : 1 = tu l'as, 0 = pas dit, -1 = tu ne l'as pas. ici = elle peut apparaître sur cette carte.</summary>
     public List<(string id, string nom, string quete, int statut, bool ici)> Cles = new();
@@ -14,7 +15,8 @@ public class BriefingInfo
 
     public JsonObject Json()
     {
-        var q = new JsonArray(); foreach (var (nom, n) in Quetes) q.Add(new JsonObject { ["nom"] = nom, ["n"] = n });
+        var q = new JsonArray();
+        foreach (var (nom, n, no) in Quetes) { var jq = new JsonObject { ["nom"] = nom, ["n"] = n }; if (no > 0) jq["no"] = no; q.Add(jq); }
         var s = new JsonArray(); foreach (var x in Sac) s.Add(x);
         var b = new JsonArray(); foreach (var x in Boss) b.Add(x);
         var o = new JsonObject { ["carte"] = Carte, ["duree"] = Duree, ["quetes"] = q, ["sac"] = s, ["boss"] = b, ["mines"] = Mines };
@@ -50,13 +52,15 @@ public class BriefingInfo
 
 public static class Briefing
 {
-    /// <summary>À appeler sous le verrou. conseil = le conseil du moment (pour dire quelle carte était conseillée).</summary>
+    /// <summary>À appeler sous le verrou. conseil = le conseil du moment (le numéro de chaque quête, et la carte qui était conseillée).</summary>
     public static BriefingInfo Calculer(string carteId, JsonObject conseil)
     {
         if (carteId == null || !Donnees.Cartes.TryGetValue(carteId, out var carte)) return null;
         var i = new BriefingInfo { Carte = carte.Nom, Duree = carte.Duree };
         void Sac(string t) { if (!string.IsNullOrWhiteSpace(t) && !i.Sac.Contains(t)) i.Sac.Add(t); }
         static string Cle(string nom) => nom.StartsWith("clé", StringComparison.OrdinalIgnoreCase) || nom.StartsWith("carte", StringComparison.OrdinalIgnoreCase) ? nom : "clé " + nom;
+        // Le numéro de la quête dans l'ordre conseillé (0 si le conseil ne le dit pas).
+        int Numero(string id) { try { return conseil?["priorites"]?[id]?["rang"]?.GetValue<int>() ?? 0; } catch { return 0; } }
         foreach (var kv in Etat.QuetesMode())
         {
             if (kv.Value.S != "active" || !Donnees.Quetes.TryGetValue(kv.Key, out var q)) continue;
@@ -82,8 +86,10 @@ public static class Briefing
                 Sac(o.Apporter);
             }
             if (n == 0) continue;
-            i.Quetes.Add((q.Nom, n));
+            i.Quetes.Add((q.Nom, n, Numero(q.Id)));
         }
+        // Dans l'ordre conseillé : le plus petit numéro d'abord (les quêtes sans numéro à la fin, sans changer leur ordre).
+        i.Quetes = i.Quetes.Select((x, rang) => (x, rang)).OrderBy(y => y.x.no > 0 ? y.x.no : int.MaxValue).ThenBy(y => y.rang).Select(y => y.x).ToList();
         foreach (var k in Guide.ClesManquantes())
             if (!i.Cles.Any(x => x.id == k.Id) && !i.Chercher.Contains(k.Nom) && k.Sol.Any(s => Donnees.MemeCarte(s.Carte, carteId))) i.Chercher.Add(k.Nom);
         foreach (var b in carte.Boss.Where(b => b.Chance >= 20).OrderByDescending(b => b.Chance))
