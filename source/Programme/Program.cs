@@ -13,7 +13,7 @@ namespace BarakTracker;
 public static class Program
 {
     /// <summary>Numéro de version : affiché dans les réglages, écrit dans le journal à chaque démarrage.</summary>
-    public const string Version = "1.6";
+    public const string Version = "1.7";
     /// <summary>Le nom du programme, tel qu'il est montré partout.</summary>
     public const string Nom = "Tarkov Sentinel";
     public static Config Cfg = new();
