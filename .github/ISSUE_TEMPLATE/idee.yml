@@ -1,0 +1,21 @@
+name: Proposer une idée
+description: Une chose à ajouter ou à améliorer dans Tarkov Sentinel.
+title: "[Idée] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Rappel : Tarkov Sentinel lit des fichiers, c'est tout. Il n'appuie sur aucune touche, ne lit pas la mémoire du jeu et ne s'affiche pas par-dessus le jeu. Une idée qui demande ça sera refusée.
+  - type: textarea
+    id: idee
+    attributes:
+      label: Ton idée
+      description: Qu'est-ce que tu voudrais que le logiciel fasse ?
+    validations:
+      required: true
+  - type: textarea
+    id: pourquoi
+    attributes:
+      label: À quoi ça te servirait ?
+      description: Dans quelle situation de jeu tu en aurais besoin.

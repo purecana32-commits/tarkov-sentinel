@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Une question ou un avis
+    url: https://github.com/purecana32-commits/tarkov-sentinel/discussions
+    about: Pour discuter du logiciel quand ce n'est ni un bug ni une idée précise.

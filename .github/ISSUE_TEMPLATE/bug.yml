@@ -1,0 +1,50 @@
+name: Signaler un bug
+description: Quelque chose ne marche pas dans Tarkov Sentinel.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps. Tout ce que tu écris ici est public : ne mets jamais de mot de passe ni d'information personnelle.
+  - type: input
+    id: version
+    attributes:
+      label: Version de Tarkov Sentinel
+      description: Le numéro est dans le nom du fichier Setup que tu as installé.
+      placeholder: "1.5"
+    validations:
+      required: true
+  - type: dropdown
+    id: jeu
+    attributes:
+      label: Avec quel jeu ?
+      options:
+        - Jeu officiel, PvE
+        - Jeu officiel, PvP
+        - SPT
+        - Le jeu n'était pas lancé
+    validations:
+      required: true
+  - type: input
+    id: ecran
+    attributes:
+      label: Taille de l'écran du jeu, et langue du jeu
+      placeholder: "2560×1440, français"
+  - type: textarea
+    id: quoi
+    attributes:
+      label: Qu'est-ce qui s'est passé ?
+      description: Ce que tu as fait, ce que tu attendais, et ce que tu as vu à la place.
+    validations:
+      required: true
+  - type: textarea
+    id: pret
+    attributes:
+      label: Ce que dit « Tout est prêt ? »
+      description: Dans le logiciel, ouvre « Tout est prêt ? » et recopie les lignes qui signalent un problème.
+  - type: textarea
+    id: images
+    attributes:
+      label: Une image, si tu en as une
+      description: Glisse l'image ici. Regarde avant qu'on n'y voie rien de personnel.
