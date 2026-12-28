@@ -20,10 +20,20 @@ function ouvrirQuete(q) {
   for (const o of q.objectifs) { if (o.apporter) besoin.add('🎒 À emporter : ' + o.apporter); if (o.objet) besoin.add((o.fir ? '🔎 À trouver en raid : ' : '📦 À donner : ') + o.objet); }
   const photos = h('div', { class: 'galerie' }, h('p', { class: 'doux' }, 'Je cherche les photos…'));
   const source = h('p', { class: 'doux', style: 'font-size:13.5px' });
+  // Sa place dans ton plan (son numéro, et pourquoi), puis ce qu'elle rapporte une fois rendue.
+  const prio = statut === 'active' ? prioQuete(q.id) : null, gains = [];
+  if (q.xp) gains.push(q.xp.toLocaleString('fr-FR') + ' points d\'expérience');
+  if ((q.ouvre || []).length) gains.push('ouvre le marchand ' + q.ouvre.join(' et '));
+  if (q.offres) gains.push('ouvre ' + (q.offres > 1 ? q.offres + ' achats' : 'un achat') + ' chez les marchands' + ((q.achats || []).length ? ' (' + q.achats.join(', ') + (q.offres > q.achats.length ? '…' : '') + ')' : ''));
+  if (q.kappa) gains.push('compte pour le Kappa');
   remplir(corps,
+    prio && prio.rang ? h('p', { class: 'placeQ' }, numQ(q.id), h('span', null, h('b', null, 'Numéro ' + prio.rang + ' dans ton plan'),
+      prio.groupe === 'raid' ? ' · raid ' + prio.raid + ' : ' + prio.carte : prio.groupe === 'partout' ? ' · en passant, sur la carte que tu veux' : '',
+      (prio.raisons || []).length ? [h('br'), prio.raisons.join(' · ')] : null)) : null,
     h('h3', null, 'Ce qu\'il faut faire'),
     q.objectifs.map(o => ligneObjectif(q, o)),
     besoin.size ? [h('h3', null, 'Ce qu\'il te faut'), [...besoin].map(t => h('p', null, t))] : null,
+    gains.length ? [h('h3', null, 'Ce qu\'elle rapporte'), h('p', null, '🎁 ' + gains.join(' · '))] : null,
     (q.suite || []).some(id => BASE.quetes[id]) ? [h('h3', null, 'Ce que ça débloque'),
       h('p', null, q.suite.map(id => BASE.quetes[id]).filter(Boolean).map(x => x.nom + (x.marchand ? ' (' + x.marchand + (x.niveau > 1 ? ', niveau ' + x.niveau : '') + ')' : '')).join(' · '))] : null,
     h('h3', null, 'Où chercher (photos du wiki)'), photos, source,

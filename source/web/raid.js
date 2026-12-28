@@ -46,7 +46,9 @@ function blocBriefing() {
   const b = ETAT.briefing;
   if (!b) return null;
   const l = [], nq = b.quetes.length;
-  if (nq) l.push(h('div', null, '📋 ', h('b', null, nq + ' quête' + (nq > 1 ? 's' : '') + ' ici : '), b.quetes.map(q => q.nom).join(', ')));
+  // Les quêtes d'ici, dans l'ordre conseillé, chacune avec son numéro (le même que dans l'onglet Quêtes).
+  if (nq) l.push(h('div', null, '📋 ', h('b', null, nq + ' quête' + (nq > 1 ? 's' : '') + ' ici : '),
+    b.quetes.map((q, i) => [i ? ', ' : null, q.no ? h('span', { class: 'numQ mini' }, String(q.no)) : null, (q.no ? ' ' : '') + q.nom])));
   else l.push(h('div', { class: 'orange' }, '⚠️ Aucune de tes quêtes n\'est sur cette carte.' + (b.conseille ? ' Le raid conseillé était ' + b.conseille + '.' : '')));
   // Les clés : si tu ne l'as pas, la porte reste fermée. Je ne vois pas ton inventaire, donc je demande.
   for (const c of b.cles || []) {
@@ -61,6 +63,24 @@ function blocBriefing() {
   if (ETAT.reglages.farm) l.push(h('div', null, '💰 Mode farm : je te fais aussi passer par le butin.'));
   return h('div', { class: 'brief' }, h('b', { class: 'bt' }, '📣 ' + b.carte + (b.duree && ETAT.mode !== 'SPT' ? ' · ' + b.duree + ' min' : '')), l);
 }
+// Guide replié (téléphone) : le briefing tient en une ligne. Le détail se lit en dépliant le guide.
+function resumeBriefing() {
+  const b = ETAT.briefing;
+  if (!b) return null;
+  const nq = b.quetes.length, nc = (b.cles || []).filter(c => c.statut !== 1).length + (b.chercher || []).length, l = [];
+  l.push(nq ? '📋 ' + nq + ' quête' + (nq > 1 ? 's' : '') : '⚠️ aucune quête ici');
+  if (nc) l.push('🔑 ' + nc + ' clé' + (nc > 1 ? 's' : ''));
+  if (b.boss.length) l.push('💀 ' + b.boss.length + ' boss');
+  if (b.mines) l.push('⚠️ ' + b.mines + ' mine' + (b.mines > 1 ? 's' : ''));
+  return h('div', { class: 'resume' + (nq && !nc ? '' : ' orange') }, h('b', null, b.carte), ' · ' + l.join(' · '));
+}
+// Sur téléphone, le guide est replié tant qu'on ne le touche pas : il garde l'essentiel (où je suis, où aller, les alertes)
+// et laisse la place à la carte. Toucher le guide le déplie, la petite flèche le replie. Le téléphone retient le choix.
+let guidePlie = memo('guidePlie', true) !== false;
+function plierGuide(v) { guidePlie = !!v; noter('guidePlie', guidePlie); majGuide(); }
+$('#guide').addEventListener('click', e => {
+  if ($('#guide').classList.contains('plie') && !e.target.closest('button,a,input,.conseilCible')) plierGuide(false);
+});
 // En raid : un gros bouton « +1 » pour les objectifs « tue … » (le programme ne peut pas compter les tués tout seul).
 function rangeeTues() {
   if (!enRaid() || ETAT.mode === 'SPT') return null;
@@ -80,8 +100,11 @@ function majGuide() {
   if (!C) { g.hidden = true; return; }
   g.hidden = false;
   const tc = toucheCapture(), mal = toucheMalReglee();
+  // mini : hors raid, sur téléphone, une simple pastille. plie : sur téléphone, l'essentiel seulement.
+  const mini = !p && !r.chargement && !enRaid() && !mal && !ETAT.diag.inconnu, plie = PETIT.matches && guidePlie && !mini;
+  const brief = () => plie ? resumeBriefing() : blocBriefing();
   if (r.chargement) {
-    e.push(h('div', { class: 'ou' }, '⏳ Chargement du raid…'), blocBriefing(), mal ? aideTouche() : h('div', { class: 'age' }, 'Dès que tu es en jeu, appuie sur ' + tc + ' : je te place sur la carte.'));
+    e.push(h('div', { class: 'ou' }, '⏳ Chargement du raid…'), brief(), mal ? aideTouche() : h('div', { class: 'age' }, 'Dès que tu es en jeu, appuie sur ' + tc + ' : je te place sur la carte.'));
   } else if (!p) {
     if (enRaid() && memeCarte(r.carte)) e.push(h('div', { class: 'ou' }, 'Où es-tu ?'),
       mal ? aideTouche() : h('div', { class: 'alerte' }, '📸 Appuie sur ' + tc + ' dans le jeu.'),
@@ -89,18 +112,18 @@ function majGuide() {
       !mal && !ETAT.diag.nb ? h('div', { class: 'age' }, 'Si ' + tc + ' ne fait rien : ferme le jeu et relance-le. Il lit ce réglage au démarrage.') : null,
       h('div', { class: 'age' }, 'Je ne peux pas te voir tout seul : c\'est ta capture qui me donne ta position.'),
       C.emprunt ? h('div', { class: 'age' }, 'Tutoriel : je montre les sorties de ' + C.emprunt + ' normal. Suis d\'abord les consignes du jeu.') : null,
-      blocBriefing(), rangeeTues());
+      brief(), rangeeTues());
     else e.push(h('div', { class: 'ou' }, enRaid() ? 'Tu regardes une autre carte' : 'Hors raid'),
       h('div', { class: 'age' }, enRaid() ? 'Ton raid est sur : ' + nomCarte(r.carte) + '.' : 'Lance un raid : la carte s\'ouvre toute seule. En jeu, appuie sur ' + tc + ' pour te placer.'),
       !enRaid() && mal ? aideTouche() : null,
       !enRaid() && !mal && !ETAT.diag.nb && tc !== 'Impr. écran' ? h('div', { class: 'age' }, 'Si ' + tc + ' ne fait rien en raid : ferme le jeu et relance-le. Il lit ce réglage au démarrage.') : null,
-      enRaid() ? h('div', { class: 'rangee' }, h('button', { class: 'bouton fort', onclick: () => choisirCarte(r.carte) }, 'Revenir à mon raid')) : null);
+      enRaid() ? h('div', { class: 'rangee garde' }, h('button', { class: 'bouton fort', onclick: () => choisirCarte(r.carte) }, 'Revenir à mon raid')) : null);
     if (ETAT.diag.inconnu) e.push(h('div', { class: 'age' }, 'J\'ai vu une capture, mais je ne comprends pas son nom : ' + ETAT.diag.inconnu));
   } else {
     const rp = repereProche(p), et = etageDe(p.x, p.y, p.z);
     ageEl = h('span', null, ageTexte(p.t));
     e.push(h('div', { class: 'ou' }, '📍 ' + (rp ? 'Près de : ' + rp.t : 'Je t\'ai trouvé')),
-      h('div', { class: 'age' }, h('span', { class: 'long' }, 'Dernière capture '), ageEl, et ? ' · ' + C.etages[et].nom : ''));
+      h('div', { class: 'age garde' }, h('span', { class: 'long' }, 'Dernière capture '), ageEl, et ? ' · ' + C.etages[et].nom : ''));
     // Alerte du moment : zone minée, ou il est temps de partir.
     const al = ETAT.alerte;
     if (al && enRaid() && Date.now() + decalage - al.t < 150000) e.push(h('div', { class: 'alerte rouge' }, al.texte));
@@ -173,8 +196,13 @@ function majGuide() {
     alerteAge = captureTropVieille(p);
     if (alerteAge) e.push(h('div', { class: 'alerte' }, '📸 Refais une capture (' + tc + ') pour mettre ta position à jour.'));
   }
+  // Sur téléphone, en raid : la flèche qui replie le guide ou le déplie.
+  if (PETIT.matches && !mini) e.unshift(h('button', {
+    class: 'plier', title: plie ? 'Tout afficher' : 'Réduire', 'aria-label': plie ? 'Tout afficher' : 'Réduire le guide', 'aria-expanded': plie ? 'false' : 'true',
+    onclick: ev => { ev.stopPropagation(); plierGuide(!plie); }
+  }));
   // Hors raid, sur téléphone : une simple pastille, pour laisser la place à la carte.
-  g.className = !p && !r.chargement && !enRaid() && !mal && !ETAT.diag.inconnu ? 'mini' : '';
+  g.className = mini ? 'mini' : plie ? 'plie' : '';
   remplir(g, e);
 }
 

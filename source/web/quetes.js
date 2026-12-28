@@ -154,6 +154,20 @@ function ouvrirCle(ids) {
 // ---------- Le conseiller ----------
 const prioQuete = id => ((ETAT.conseil || {}).priorites || {})[id] || null;
 const parPriorite = (a, b) => ((prioQuete(a.id) || {}).rang || 999) - ((prioQuete(b.id) || {}).rang || 999);
+// Le numéro d'une quête : sa place dans l'ordre conseillé (1 = à faire en premier). C'est le même partout dans le logiciel.
+function numQ(id) {
+  const p = prioQuete(id);
+  return p && p.rang ? h('span', { class: 'numQ', title: 'Numéro ' + p.rang + ' dans l\'ordre conseillé' }, String(p.rang)) : null;
+}
+// Une quête dans le plan : son numéro et son nom. La toucher ouvre sa fiche.
+function pastilleQ(id, suite) {
+  const q = BASE.quetes[id];
+  return h('button', { class: 'pastQ', onclick: () => q && ouvrirQuete(q) }, h('span', { class: 't' }, numQ(id), h('span', { class: 'n' }, q ? q.nom : '?')), suite || null);
+}
+function montrerAPrendre() {
+  const d = $('#ongletQuetes details.prendre');
+  if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+}
 // Pendant le raid : les objectifs dans l'ordre le plus court, puis la sortie.
 function carteTrajet() {
   const t = ETAT.trajet;
@@ -214,15 +228,21 @@ function carteBilan() {
 function carteConseil() {
   const k = ETAT.conseil;
   if (!k || k.erreur) return null;
-  const e = [], actives = quetesActives(), nom = id => (BASE.quetes[id] || {}).nom || '?';
-  const rendre = actives.filter(q => (prioQuete(q.id) || {}).rendre), planque = actives.filter(q => (prioQuete(q.id) || {}).planque);
+  const e = [], actives = quetesActives();
+  // Le plan : les quêtes rangées par groupe, dans l'ordre de leurs numéros.
+  const groupe = g => actives.filter(q => (prioQuete(q.id) || {}).groupe === g).sort(parPriorite);
+  const rendre = groupe('rendre'), planque = groupe('planque'), enPassant = groupe('partout'), attente = groupe('attente'), bloquees = groupe('bloquee');
+  const etape = (ic, titre, sous, pastilles, bouton, classe) => h('div', { class: 'ligne plan' + (classe ? ' ' + classe : '') }, h('span', { class: 'ic' }, ic),
+    h('div', null, h('div', { class: 'tt' }, h('b', null, titre), bouton || null), sous ? h('small', null, sous) : null, pastilles && pastilles.length ? h('div', { class: 'pastilles' }, pastilles) : null));
+  const chez = q => q.marchand ? h('i', null, '→ ' + q.marchand) : null;
   if (k.relire) e.push(h('div', { class: 'ligne alerteDouce' }, h('span', { class: 'ic' }, '📷'),
     h('div', null, h('b', null, 'Mets tes quêtes à jour'), h('small', null, 'Ton raid est fini. Dans le jeu : Personnage, puis Quêtes, puis ' + toucheCapture() + '. Je relis tes pourcentages tout seul.'),
       h('small', null, 'Pour un compteur exact (2/5 tués…) : clique sur la quête pour l\'ouvrir, puis ' + toucheCapture() + '.'))));
-  if (rendre.length) e.push(h('div', { class: 'ligne' }, h('span', { class: 'ic' }, '🎁'),
-    h('div', null, h('b', null, 'À rendre tout de suite'), rendre.map(q => h('small', null, q.nom + (q.marchand ? ' → ' + q.marchand : ''))))));
-  if (planque.length) e.push(h('div', { class: 'ligne' }, h('span', { class: 'ic' }, '🏠'),
-    h('div', null, h('b', null, 'Se finit sans raid'), planque.map(q => h('small', null, q.nom + ' : remets les objets' + (q.marchand ? ' à ' + q.marchand : ''))))));
+  if (rendre.length) e.push(etape('🎁', 'D\'abord : rends ' + (rendre.length > 1 ? 'ces ' + rendre.length + ' quêtes' : 'cette quête'), 'Tout est fait, il ne reste qu\'à voir le marchand.', rendre.map(q => pastilleQ(q.id, chez(q)))));
+  if (planque.length) e.push(etape('🏠', 'Sans raid : remets les objets', 'Si tu as les objets, la quête se finit chez le marchand.', planque.map(q => pastilleQ(q.id, chez(q)))));
+  const pm = k.prendreMarchands || [];
+  if (pm.length) e.push(etape('🤝', 'Prends tes nouvelles quêtes (' + (k.prendreTotal || 0) + ')', 'Chez ' + pm.map(m => m.nom + (m.n > 1 ? ' (' + m.n + ')' : '')).join(', ') + '. Tu les feras dans les mêmes raids.', null,
+    h('button', { class: 'bouton petit', onclick: montrerAPrendre }, 'Voir')));
   // Clés : celles que tes quêtes en cours demandent. Une ligne par clé.
   const parCle = new Map();
   for (const c of k.cles || []) {
@@ -239,19 +259,21 @@ function carteConseil() {
         h('div', { class: 'rangee' }, boutonsCle(c.ids), h('button', { class: 'bouton petit', onclick: () => ouvrirCle(c.ids) }, 'Où la trouver ?')))),
       aDire ? h('small', null, 'Je ne vois pas ton inventaire. Sans la clé, la porte reste fermée : dis-moi si tu l\'as, sinon je ne t\'y envoie pas.') : null)));
   const cleDe = id => (k.cles || []).some(c => c.quete === id && c.statut === 0);
-  const cartes = k.cartes || [];
-  if (cartes.length) {
-    const c0 = cartes[0], nq = c0.quetes.length;
-    e.push(h('div', { class: 'ligne' }, h('span', { class: 'ic' }, '🗺️'),
-      h('div', null, h('b', null, 'Raid conseillé : ' + c0.nom), h('small', null, 'C\'est là que tu avances le plus : ' + nq + ' quête' + (nq > 1 ? 's' : '') + ', ' + c0.objectifs + ' objectif' + (c0.objectifs > 1 ? 's' : '')),
-        c0.quetes.map(q => h('small', { class: 'pt' }, '• ' + q.nom + (q.n > 1 ? ' (' + q.n + ' objectifs)' : '') + (cleDe(q.id) ? ' — 🔑 il faut une clé' : ''))),
-        cartes.length > 1 ? h('small', null, 'Ensuite : ' + cartes.slice(1).map(c => c.nom + ' (' + c.quetes.length + ')').join(', ')) : null,
-        k.partout ? h('small', null, '+ ' + k.partout + ' objectif' + (k.partout > 1 ? 's' : '') + ' à faire sur la carte que tu veux') : null),
-      carteId !== c0.id ? h('button', { class: 'bouton petit', onclick: () => choisirCarte(c0.id) }, 'Ouvrir') : null));
-  }
-  if (k.premiere) e.push(h('div', { class: 'ligne' }, h('span', { class: 'ic' }, '⭐'),
-    h('div', null, h('b', null, 'Quête la plus utile : ' + k.premiere.nom), k.premiere.carte ? h('small', null, 'Sur ' + k.premiere.carte) : null, (k.premiere.raisons || []).map(r => h('small', null, r))),
-    h('button', { class: 'bouton petit', onclick: () => BASE.quetes[k.premiere.id] && ouvrirQuete(BASE.quetes[k.premiere.id]) }, 'Voir')));
+  // Les raids, dans l'ordre : le premier est celui où tu avances le plus. Les trois premiers en détail, les autres en une ligne.
+  const cartes = k.cartes || [], RAIDS = 3;
+  cartes.slice(0, RAIDS).forEach((c, i) => {
+    const nq = c.quetes.length;
+    e.push(etape('🗺️', 'Raid ' + (c.no || i + 1) + ' : ' + c.nom,
+      (i === 0 ? 'C\'est là que tu avances le plus : ' : '') + nq + ' quête' + (nq > 1 ? 's' : '') + ', ' + c.objectifs + ' objectif' + (c.objectifs > 1 ? 's' : ''),
+      c.quetes.map(q => pastilleQ(q.id, [q.finit ? h('i', { class: 'fin' }, '✓ se finit ici') : null, cleDe(q.id) ? h('i', { class: 'cle' }, '🔑 clé') : null])),
+      carteId !== c.id ? h('button', { class: 'bouton petit', onclick: () => choisirCarte(c.id) }, 'Ouvrir') : null, i === 0 ? 'premier' : ''));
+  });
+  if (cartes.length > RAIDS) e.push(etape('🗺️', 'Ensuite', cartes.slice(RAIDS).map(c => c.nom + ' (' + c.quetes.length + ')').join(', ')));
+  if (enPassant.length) e.push(etape('🧭', 'En passant, sur la carte que tu veux', 'Elles avancent pendant tes autres raids.', enPassant.map(q => pastilleQ(q.id))));
+  else if (k.partout && cartes.length) e.push(etape('🧭', 'En passant', k.partout + ' objectif' + (k.partout > 1 ? 's' : '') + ' de ces quêtes se ' + (k.partout > 1 ? 'font' : 'fait') + ' sur la carte que tu veux.'));
+  if (attente.length) e.push(etape('⏳', 'Rien à faire en raid pour l\'instant', 'Il reste un niveau à atteindre, un marchand à monter ou une autre condition.', attente.map(q => pastilleQ(q.id))));
+  if (bloquees.length) e.push(etape('🔒', 'Bloquées : il te manque une clé', 'Trouve la clé d\'abord : le bouton « Où la trouver ? » est juste au-dessus.',
+    bloquees.map(q => pastilleQ(q.id, (prioQuete(q.id) || {}).cle ? h('i', { class: 'cle' }, '🔑 ' + prioQuete(q.id).cle) : null))));
   // Mode farm : les cartes où il y a le plus à fouiller, d'après le nombre de coffres, caisses, ordinateurs et caches.
   if (ETAT.reglages.farm) {
     const vus = new Set(), riches = BASE.ordreCartes.map(id => BASE.cartes[id]).filter(c => c && c.richesse && !vus.has(c.grp) && vus.add(c.grp)).sort((a, b) => b.richesse - a.richesse).slice(0, 3);
@@ -277,7 +299,7 @@ function carteConseil() {
       h('div', null, h('b', null, 'Heure dans le jeu'), heureEl, h('small', null, 'Le jeu te propose ces deux heures au lancement. Prends celle de jour : on y voit mieux. (Calculée d\'après l\'horloge du PC.)'))));
   }
   if (!e.length) return null;
-  return h('div', { class: 'conseil' }, h('div', { class: 'ctitre' }, h('b', null, '🧠 Mon conseil')), e);
+  return h('div', { class: 'conseil' }, h('div', { class: 'ctitre' }, h('b', null, '🧠 Ton plan'), actives.length ? h('span', null, 'suis les numéros') : null), e);
 }
 // Les quêtes que tu peux aller prendre chez les marchands (d'après celles que tu as finies).
 function blocAPrendre() {
@@ -286,7 +308,7 @@ function blocAPrendre() {
   const l = k.prendre || [], tard = k.plusTard || [];
   if (!l.length && !tard.length) return null;
   const fiche = q => h('div', { class: 'aprendre', onclick: () => BASE.quetes[q.id] && ouvrirQuete(BASE.quetes[q.id]) },
-    h('b', null, q.nom), h('small', null, q.marchand + (q.niveau ? ' · niveau ' + q.niveau : '') + (q.niveauMarchand ? ' · marchand niveau ' + q.niveauMarchand : '')));
+    h('b', null, q.nom), h('small', null, q.marchand + (q.niveau ? ' · niveau ' + q.niveau : '') + (q.niveauMarchand ? ' · marchand niveau ' + q.niveauMarchand : '') + (q.pourquoi ? ' · ' + q.pourquoi : '')));
   const niveaux = [[0, 'je ne sais pas']]; for (let i = 1; i <= 79; i++) niveaux.push([i, String(i)]);
   return h('details', null, h('summary', null, 'Quêtes à aller prendre (' + (k.prendreTotal || l.length) + ')'),
     h('p', { class: 'doux', style: 'font-size:13.5px;margin:6px 0' }, 'D\'après les quêtes que tu as finies. Vérifie chez le marchand : je ne vois pas ton niveau ni celui des marchands. ',
@@ -297,8 +319,11 @@ function blocAPrendre() {
 }
 
 function carteQuete(q, couleur) {
-  const prio = prioQuete(q.id), premiere = ((ETAT.conseil || {}).premiere || {}).id === q.id;
-  const raisons = prio ? (prio.raisons || []).filter(r => !r.startsWith('tout est fait')).map(r => r.startsWith('se finit sans raid') ? '🏠 ' + r : r) : [];
+  const prio = prioQuete(q.id);
+  const raisons = prio ? (prio.raisons || []).filter(r => !r.startsWith('tout est fait')).map(r => r.startsWith('se finit sans raid') ? '🏠 ' + r : r.startsWith('il te manque la clé') ? '🔒 ' + r : r) : [];
+  // Où elle se range dans le plan : le raid où la faire, ou « en passant ».
+  const place = !prio ? null : prio.groupe === 'raid' ? '🗺️ Raid ' + prio.raid + ' : ' + prio.carte : prio.groupe === 'partout' ? '🧭 En passant, sur la carte que tu veux'
+    : prio.groupe === 'attente' ? '⏳ Rien à faire en raid pour l\'instant' : null;
   // L'avancée ne compte que les objectifs obligatoires.
   const oblig = q.objectifs.filter(o => !o.opt), liste = oblig.length ? oblig : q.objectifs;
   const faits = liste.filter(o => ETAT.coches.includes(o.id)).length, tout = liste.length > 0 && faits === liste.length;
@@ -311,11 +336,11 @@ function carteQuete(q, couleur) {
   const jeu = (ETAT.avancee || {})[q.id];
   const ecart = !!jeu && Math.abs(jeu.p - moy(liste)) > 3 && Math.abs(jeu.p - moy(q.objectifs)) > 3;
   return h('div', { class: 'carteQ' + (rendre ? ' rendre' : ''), style: couleur ? '--c:' + couleur : null },
-    h('div', { class: 'tete', onclick: () => ouvrirQuete(q) }, h('h3', null, q.nom),
+    h('div', { class: 'tete', onclick: () => ouvrirQuete(q) }, numQ(q.id), h('h3', null, q.nom),
       h('small', null, q.marchand + ' · ', h('b', null, faits + '/' + liste.length),
         jeu ? h('span', { class: 'etq jeu' + (ecart ? ' ecart' : ''), title: 'Lu sur ta capture de la liste des quêtes, à ' + heureCourte(jeu.t) }, '📷 ' + Math.round(jeu.p) + ' %') : null)),
     h('div', { class: 'avance' }, h('i', { style: 'width:' + Math.round(moy(liste)) + '%' })),
-    premiere || raisons.length ? h('div', { class: 'pourquoi' }, premiere ? h('b', null, '⭐ La plus utile') : null, premiere && raisons.length ? ' · ' : null, raisons.join(' · ')) : null,
+    place || raisons.length ? h('div', { class: 'pourquoi' }, place ? h('b', null, place) : null, place && raisons.length ? ' · ' : null, raisons.join(' · ')) : null,
     rendre ? h('div', { class: 'aRendre' }, '🎁 Tout est fait : va la rendre à ' + (q.marchand || 'ton marchand') + '.') : null,
     ecart ? h('div', { class: 'ecartJeu' }, 'Le jeu dit ' + Math.round(jeu.p) + ' % pour cette quête : ce n\'est pas ce qui est coché ici. ',
       jeu.aide ? ['D\'après ce chiffre, c\'est ', h('b', null, jeu.aide), '. '] : 'Je ne peux pas deviner quel objectif. ',

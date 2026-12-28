@@ -170,6 +170,7 @@ main{flex:1;display:flex;min-height:0}
 #guide .brief .cleBrief .cleChoix{margin:.25rem 0 .1rem;display:flex}
 #guide .rangee.tues .bouton,.bouton.tue{background:#3a2412;border-color:#a8672c;color:#ffe3c4}
 #guide .rappelListe{margin-top:.5rem}
+#guide .plier{display:none}
 #outils #btnCalques,#filtres .plein{display:none}
 
 /* Une carte à beaucoup d'étages (les 13 ponts du Brise-glace) : la liste ne dépasse jamais de la carte, elle défile. */
@@ -291,6 +292,29 @@ dialog #message{left:50%;max-width:min(34rem,calc(100vw - 1.5rem))}
 .aprendre:hover{background:var(--fond4);border-left-color:var(--or)}
 .aprendre b{display:block;font-size:.97rem}
 .aprendre small{color:var(--doux);font-size:.82rem}
+/* Le numéro d'une quête dans l'ordre conseillé (le même partout), et les quêtes du plan : numéro + nom, à toucher. */
+.numQ{flex:none;display:inline-grid;place-items:center;min-width:1.6rem;height:1.6rem;padding:0 .35rem;border-radius:99px;background:var(--or);color:#1b1305;font:800 .95rem/1 var(--corps);font-variant-numeric:tabular-nums;letter-spacing:0}
+.numQ.mini{min-width:1.25rem;height:1.25rem;padding:0 .25rem;font-size:.78rem;vertical-align:.05em}
+.carteQ .tete .numQ{align-self:center}
+/* Écran étroit et nom long : le marchand et le compte passent dessous, à droite, plutôt que de couper un mot. */
+.carteQ .tete{flex-wrap:wrap}
+.carteQ .tete h3{overflow-wrap:break-word}
+.carteQ .tete small{margin-left:auto}
+.pastilles{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.35rem}
+.pastQ{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.1rem .4rem;max-width:100%;min-height:2rem;padding:.2rem .65rem .2rem .25rem;border-radius:1rem;border:1px solid var(--trait2);background:var(--fond3);color:var(--texte);font-size:.9rem;text-align:left;transition:border-color var(--vite),background-color var(--vite)}
+.pastQ:hover{border-color:var(--or);background:var(--fond4)}
+.pastQ .numQ{min-width:1.4rem;height:1.4rem;font-size:.84rem}
+/* Le nom reste sur la première ligne avec le numéro ; ce qui suit (« se finit ici », la clé) passe dessous s'il n'y a pas la place. */
+.pastQ .t{display:flex;align-items:center;gap:.4rem;min-width:0;max-width:100%}
+.pastQ .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pastQ i{font-style:normal;color:var(--doux);font-size:.8rem;white-space:nowrap;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pastQ i.fin{color:#9df0c1}
+.pastQ i.cle{color:#ffe493}
+.conseil .ligne.plan .tt{display:flex;align-items:center;gap:.5rem}
+.conseil .ligne.plan .tt b{flex:1;min-width:0}
+.conseil .ligne.plan.premier .tt b{color:var(--or2)}
+.dlgCorps .placeQ{display:flex;gap:.6rem;align-items:flex-start;margin:0 0 .6rem;padding:.55rem .7rem;border-radius:var(--r);background:var(--orSombre);color:var(--pale);font-size:.9rem;line-height:1.45}
+.dlgCorps .placeQ b{color:var(--or2)}
 details.prendre select,.reglage select{appearance:none;-webkit-appearance:none;background:var(--fond4) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393a1ad' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") no-repeat right .5rem center/.95rem;color:inherit;border:1px solid var(--trait2);border-radius:var(--r);padding:.45rem 1.8rem .45rem .7rem;font-size:.94rem;font-weight:600;transition:border-color var(--vite)}
 details.prendre select:hover,.reglage select:hover{border-color:var(--or)}
 details.prendre select{padding-top:.25rem;padding-bottom:.25rem;font-size:.88rem}
@@ -512,6 +536,18 @@ button.pastille.mode:hover{border-color:var(--or)}
   #guide .fleche{width:3.25rem;height:3.25rem}
   #guide .cible span{font-size:1.1rem}
   #guide .rangee .bouton{min-height:2.75rem;padding:.3rem .8rem}
+  /* Guide replié (c'est le réglage de départ) : l'essentiel seulement, la carte reste visible. Toucher le guide le déplie. */
+  #guide .plier{display:grid;float:right;width:2.75rem;height:2.4rem;margin:-.5rem -.55rem -.5rem .25rem;place-items:center;background:none;border:0;border-radius:var(--r);color:var(--doux)}
+  #guide .plier::before{content:"";width:.55rem;height:.55rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(.15rem) rotate(-135deg)}
+  #guide.plie .plier::before{transform:translateY(-.15rem) rotate(45deg)}
+  #guide.plie{cursor:pointer;padding-top:.45rem;padding-bottom:.45rem}
+  #guide.plie>.brief,#guide.plie>.quoi,#guide.plie>.ensuite,#guide.plie>.rangee:not(.garde),#guide.plie>.age:not(.garde){display:none}
+  #guide .resume{font-size:.86rem;line-height:1.35;color:var(--pale);margin-top:.15rem}
+  #guide .resume.orange{color:#ffd08a}
+  #guide.plie>.cible{margin-top:.35rem;padding:.35rem .45rem}
+  #guide.plie .fleche{width:2.6rem;height:2.6rem}
+  #guide.plie .fleche svg{width:1.7rem;height:1.7rem}
+  #guide .brief{font-size:.86rem;line-height:1.4;padding:.45rem .6rem}
   /* Hors raid : une simple pastille, toute la place est pour la carte */
   #guide.mini{width:auto;max-width:calc(100% - 1rem);padding:.3rem .75rem;border-radius:99px;border-left-width:1px}
   #guide.mini .ou{font-size:.9rem}
