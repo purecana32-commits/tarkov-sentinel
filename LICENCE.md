@@ -1,6 +1,6 @@
 # Licence
 
-Tarkov Sentinel — © 2026 purecana32-commits et les personnes qui participent au projet.
+Tarkov Sentinel — développé par BARAKOUDA. © 2026 BARAKOUDA (compte GitHub purecana32-commits) et les personnes qui participent au projet.
 
 SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
@@ -20,6 +20,8 @@ Ce projet (le code, les textes, les dessins d'icônes) est partagé sous la lice
 Le logiciel est fourni tel quel, sans aucune garantie. Les auteurs ne sont pas responsables de ce qui arrive en l'utilisant.
 
 Ce résumé ne remplace pas le texte complet de la licence.
+
+Le logo au barracuda (`images/barakouda.svg`) et le nom BARAKOUDA sont ceux de l'auteur : ils ne sont pas sous la licence du projet. Ne t'en sers pas pour faire croire que ta version vient de lui.
 
 ## Ce qui n'est pas à nous
 

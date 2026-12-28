@@ -1,6 +1,13 @@
-# Tarkov Sentinel
+<p align="center">
+  <img src="images/barakouda.svg" alt="Logo BARAKOUDA : un barracuda" width="420">
+</p>
 
-*Your Tactical Companion — Anticipe. Oriente-toi. Survis.*
+<h1 align="center">Tarkov Sentinel</h1>
+
+<p align="center">
+  <em>Your Tactical Companion — Anticipe. Oriente-toi. Survis.</em><br>
+  <strong>Développé par BARAKOUDA</strong>
+</p>
 
 **Le compagnon qui te guide dans Escape from Tarkov, en français, à la voix.** Gratuit.
 
@@ -41,7 +48,7 @@ Il n'y a rien à régler, tout se fait tout seul :
 Pour vérifier que le fichier est bien celui d'origine, compare son empreinte SHA-256 avec celle écrite sur la page de téléchargement :
 
 ```powershell
-Get-FileHash .\TarkovSentinel-Setup-1.5.exe
+Get-FileHash .\TarkovSentinel-Setup-1.6.exe
 ```
 
 Il te faut : Windows 10 ou 11 (64 bits), et le jeu **en français**.
@@ -105,6 +112,8 @@ Le code est public ici : tout le monde peut vérifier.
 - Le programme ne voit pas ton inventaire, ton argent, ni le niveau de tes marchands : c'est toi qui lui dis.
 - Les trajets sont en ligne droite : il ne connaît pas les murs.
 - Phare et Rues de Tarkov n'ont pas d'image satellite : le plan dessiné reste pour ces deux cartes.
+- Le labo, Le labyrinthe et Brise-glace n'ont pas de plan dessiné : sans Internet la première fois, on ne voit que les marques.
+- End of the Line n'est pas dans le programme : les données publiques ne donnent ni son image ni ses sorties.
 - Le Setup n'est pas signé : Windows prévient à l'ouverture.
 - Le téléchargement de .NET par le Setup n'a été essayé qu'avec un faux serveur. Windows sur processeur ARM : pas prévu.
 - Il sait aussi lire une installation SPT. Essayé avec SPT 4.1 ; pas encore vérifié avec SPT 5.0.
