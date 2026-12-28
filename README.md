@@ -9,6 +9,10 @@
   <strong>Développé par BARAKOUDA</strong>
 </p>
 
+<p align="center">
+  <a href="https://github.com/purecana32-commits/tarkov-sentinel/releases/latest"><img src="https://img.shields.io/github/downloads/purecana32-commits/tarkov-sentinel/total?label=t%C3%A9l%C3%A9chargements&amp;color=d98e04" alt="Nombre de téléchargements"></a>
+</p>
+
 **Le compagnon qui te guide dans Escape from Tarkov, en français, à la voix.** Gratuit.
 
 *In English: a free, unofficial companion app for Escape from Tarkov. The whole app (screens, voice, text reading) is in French only.*
