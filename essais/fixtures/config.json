@@ -1,0 +1,20 @@
+{
+  "Port": 7431,
+  "Telephone": false,
+  "Cle": "essaiessai",
+  "Voix": false,
+  "Bip": false,
+  "BipSecondes": 60,
+  "DossierJournaux": "",
+  "DossierJournauxSpt": "",
+  "DossierCaptures": "",
+  "DossierProfilsSpt": "",
+  "Guide": true,
+  "Camp": "pmc",
+  "Nettoyer": false,
+  "Niveau": 0,
+  "Niveaux": {},
+  "ModeChoisi": "",
+  "VoixCourtePvp": true,
+  "Farm": false
+}
