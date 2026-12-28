@@ -2,6 +2,12 @@
   <img src="images/barakouda.svg" alt="Logo BARAKOUDA : un barracuda" width="420">
 </p>
 
+<p align="center">
+  <strong>⭐ Le projet te plaît ? Mets-lui une étoile !</strong><br>
+  Clique sur le bouton « Star » en haut à droite de cette page (il faut un compte GitHub, gratuit).<br>
+  Ça ne coûte rien, et ça aide d'autres joueurs à le trouver.
+</p>
+
 <h1 align="center">Tarkov Sentinel</h1>
 
 <p align="center">
@@ -11,6 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/purecana32-commits/tarkov-sentinel/releases/latest"><img src="https://img.shields.io/github/downloads/purecana32-commits/tarkov-sentinel/total?label=t%C3%A9l%C3%A9chargements&amp;color=d98e04" alt="Nombre de téléchargements"></a>
+  <a href="https://github.com/purecana32-commits/tarkov-sentinel/stargazers"><img src="https://img.shields.io/github/stars/purecana32-commits/tarkov-sentinel?label=%C3%A9toiles&amp;color=d98e04" alt="Nombre d'étoiles"></a>
 </p>
 
 **Le compagnon qui te guide dans Escape from Tarkov, en français, à la voix.** Gratuit.
