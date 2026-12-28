@@ -49,7 +49,8 @@ public static class ChargeurQuetes
         var qi = new QueteInfo
         {
             Id = id, Nom = nom, Wiki = S(t, "wikiLink"), Marchand = marchand,
-            Niveau = (int)N(t, "minPlayerLevel"), Kappa = B(t, "kappaRequired"), Faction = S(t, "factionName") ?? "Any"
+            Niveau = (int)N(t, "minPlayerLevel"), Kappa = B(t, "kappaRequired"), Faction = S(t, "factionName") ?? "Any",
+            Xp = (int)Math.Clamp(N(t, "experience"), 0, 10_000_000)
         };
         var cartes = new List<string>();
         void AjouterCarte(string c) { if (!string.IsNullOrEmpty(c) && !cartes.Contains(c)) cartes.Add(c); }
@@ -85,24 +86,38 @@ public static class ChargeurQuetes
                 jq["video"] = new JsonObject { ["id"] = Str(v[0]), ["langue"] = Str(v[1]), ["chaine"] = Str(v[2]), ["date"] = Str(v[3]), ["duree"] = Str(v[4]) };
         }
         if (O(t, "finishRewards", out var recFin))
+        {
             foreach (var ri in A(recFin, "items")) if (S(ri, "item") is string objet) r.Recompenses.Add((objet, nom));
+            LireCeQuElleOuvre(recFin, qi, tx);
+        }
+        // Un choix : cette quête échoue si on en finit une autre.
+        foreach (var fc in A(t, "failConditions"))
+            if (S(fc, "type") == "taskStatus" && S(fc, "task") is string autre && autre != id && Chaines(fc, "status").Contains("complete") && !qi.Echec.Contains(autre)) qi.Echec.Add(autre);
+        if (qi.Xp > 0) jq["xp"] = qi.Xp;
+        if (qi.Ouvre.Count > 0) jq["ouvre"] = Liste(qi.Ouvre);
+        if (qi.Offres > 0) { jq["offres"] = qi.Offres; jq["achats"] = Liste(qi.Achats); }
         r.Json[id] = jq;
         r.Quetes[id] = qi;
     }
+
+    static readonly System.Text.RegularExpressions.Regex DitTrouveEnRaid = new(@"trouv\w* en raid|found in raid",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     static JsonObject LireObjectif(JsonElement o, string texteFiche, QueteInfo qi, Action<string> ajouterCarte, Textes tx, QuetesLues r)
     {
         string oid = S(o, "id"), type = S(o, "type") ?? "";
         string texte = tx.Objectif(oid, texteFiche) ?? type;
         int nb = (int)N(o, "count", 0);
-        var oi = new ObjInfo { Id = oid, Type = type, Texte = texte, Nb = nb, Opt = B(o, "optional"), Sortie = !string.IsNullOrEmpty(S(o, "exitName")) };
+        // « Trouvé en raid » : le drapeau des données, ou le texte du jeu quand il le dit lui-même (pour quelques quêtes le drapeau manque).
+        bool fir = B(o, "foundInRaid") || ((type == "giveItem" || type == "findItem") && DitTrouveEnRaid.IsMatch(texte));
+        var oi = new ObjInfo { Id = oid, Type = type, Texte = texte, Nb = nb, Opt = B(o, "optional"), Sortie = !string.IsNullOrEmpty(S(o, "exitName")), Fir = fir };
         qi.Objectifs.Add(oi);
         if (oid != null) r.Objectifs[oid] = oi;
 
         var jo = new JsonObject { ["id"] = oid, ["t"] = texte, ["type"] = type };
         if (nb > 1) jo["n"] = nb;
         if (oi.Opt) jo["opt"] = true;
-        if (B(o, "foundInRaid")) jo["fir"] = true;
+        if (fir) jo["fir"] = true;
 
         foreach (var carte in Chaines(o, "maps")) { oi.Cartes.Add(carte); ajouterCarte(carte); }
         if (oi.Cartes.Count > 0) jo["cartes"] = Liste(oi.Cartes);
@@ -183,6 +198,22 @@ public static class ChargeurQuetes
             if (noms.Count > 0) cles.Add(new JsonObject { ["nom"] = string.Join(" ou ", noms), ["carte"] = S(nk, "map") });
         }
         return cles;
+    }
+
+    /// <summary>Ce que la quête ouvre une fois rendue : un marchand, des achats chez les marchands (on garde le nom des trois premiers).</summary>
+    static void LireCeQuElleOuvre(JsonElement recFin, QueteInfo qi, Textes tx)
+    {
+        foreach (var m in Chaines(recFin, "traderUnlock"))
+        {
+            string n = tx.NomMarchand(m, null);
+            if (n != null && !qi.Ouvre.Contains(n)) qi.Ouvre.Add(n);
+        }
+        foreach (var of in A(recFin, "offerUnlock"))
+        {
+            qi.Offres++;
+            string n = tx.NomCourt(S(of, "item")) ?? tx.NomObjet(S(of, "item"));
+            if (n != null && qi.Achats.Count < 3 && !qi.Achats.Contains(n)) qi.Achats.Add(n);
+        }
     }
 
     /// <summary>Chaîne des quêtes : ce qu'il faut avoir fini (ou pris) avant, et le niveau du marchand demandé.</summary>

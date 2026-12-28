@@ -37,7 +37,8 @@ public class PtInfo { public string Carte; public double X, Y, Z, Haut, Bas; pub
 
 public class ObjInfo
 {
-    public string Id, Type, Texte, Apporter; public int Nb; public bool Opt, Sortie;
+    /// <summary>Fir = l'objet doit avoir été trouvé en raid (on ne peut pas l'acheter pour finir la quête).</summary>
+    public string Id, Type, Texte, Apporter; public int Nb; public bool Opt, Sortie, Fir;
     public List<PtInfo> Pts = new(); public List<string> Cartes = new(), Cles = new();
     /// <summary>Les clés qu'il faut pour cet objectif : une de chaque groupe (identifiants du jeu).</summary>
     public List<string[]> ClesIds = new();
@@ -82,13 +83,15 @@ public class BallesInfo
     public bool Pret => Balles.Count > 0;
 }
 
-/// <summary>Prerequis = les quêtes à avoir (finies, ou seulement prises) avant celle-ci. Suite = celles qu'elle débloque une fois finie.</summary>
+/// <summary>Prerequis = les quêtes à avoir (finies, ou seulement prises) avant celle-ci. Suite = celles qu'elle débloque une fois finie.
+/// Ce qu'elle rapporte : Xp = l'expérience ; Ouvre = les marchands qu'elle ouvre ; Offres = combien d'achats elle ouvre chez les marchands
+/// (Achats = le nom des premiers). Echec = les quêtes qui, une fois finies, font échouer celle-ci (un choix à faire).</summary>
 public class QueteInfo
 {
     public string Id, Nom, Wiki, Marchand = "", Faction = "Any";
-    public int Niveau, NiveauMarchand, Ordre = int.MaxValue;
+    public int Niveau, NiveauMarchand, Ordre = int.MaxValue, Xp, Offres;
     public bool Kappa;
     public List<ObjInfo> Objectifs = new();
     public List<(string Id, string[] Statuts)> Prerequis = new();
-    public List<string> Suite = new();
+    public List<string> Suite = new(), Ouvre = new(), Achats = new(), Echec = new();
 }
