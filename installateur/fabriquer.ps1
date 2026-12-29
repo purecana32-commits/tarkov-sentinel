@@ -32,6 +32,13 @@ $Version = $versionLigne.Matches[0].Groups[1].Value
 $parties = @($Version.Split('.')) + @('0', '0', '0')
 $Version4 = ($parties[0..3] -join '.')
 Write-Output "Tarkov Sentinel $Version"
+# Le numero est ecrit a deux endroits (Program.cs et BarakTracker.csproj) : ils doivent dire la meme chose,
+# sinon l'installateur annonce une version et le fichier du programme une autre.
+$versionProjet = [regex]::Match([IO.File]::ReadAllText("$Racine\source\BarakTracker.csproj", [Text.Encoding]::UTF8), '<Version>([^<]+)</Version>')
+$Version3 = ((@($Version.Split('.')) + @('0', '0'))[0..2] -join '.')
+if (-not $versionProjet.Success -or $versionProjet.Groups[1].Value.Trim() -ne $Version3) {
+  throw "Les deux numeros de version ne collent pas : Program.cs dit [$Version], BarakTracker.csproj dit [$($versionProjet.Groups[1].Value)] (attendu : $Version3)."
+}
 
 New-Item -ItemType Directory -Force -Path $Travail, $Sortie | Out-Null
 try {
@@ -74,13 +81,18 @@ try {
     $octets = [IO.File]::ReadAllBytes($f.FullName)
     $t8 = $latin.GetString($octets)                      # texte ordinaire (un octet par lettre)
     $t16 = [Text.Encoding]::Unicode.GetString($octets)   # texte range dans les programmes (deux octets par lettre)
+    # Dans un programme, un texte de deux octets par lettre peut commencer a un octet pair ou impair : on lit les deux cas.
+    $t16b = if ($octets.Length -gt 2) { [Text.Encoding]::Unicode.GetString($octets, 1, $octets.Length - 1) } else { '' }
+    $vues = @($t8, $t16, $t16b)
     foreach ($m in ($mots | Sort-Object -Unique)) {
       # Un mot court (un nom de session de 4 lettres) se cache dans des mots ordinaires : on ne le compte que s'il est entier.
       $motif = '(?i)(?<![A-Za-z0-9])' + [regex]::Escape($m) + '(?![A-Za-z0-9])'
-      if ([regex]::IsMatch($t8, $motif) -or [regex]::IsMatch($t16, $motif)) { $trouves.Add("$($f.FullName.Substring($app.Length + 1)) : [$m]") }
+      if (@($vues | Where-Object { [regex]::IsMatch($_, $motif) }).Count -gt 0) { $trouves.Add("$($f.FullName.Substring($app.Length + 1)) : [$m]") }
     }
-    foreach ($mm in [regex]::Matches($t8, '[A-Za-z0-9._-]{3,}@[A-Za-z0-9-]{3,}\.(com|fr|net|org)')) { $trouves.Add("$($f.FullName.Substring($app.Length + 1)) : adresse [$($mm.Value)]") }
-    foreach ($mm in [regex]::Matches($t8, '[A-Za-z]:\\Users\\[^\\"<>|\r\n]{2,}')) { $trouves.Add("$($f.FullName.Substring($app.Length + 1)) : dossier [$($mm.Value)]") }
+    foreach ($vue in $vues) {
+      foreach ($mm in [regex]::Matches($vue, '[A-Za-z0-9._-]{3,}@[A-Za-z0-9-]{3,}\.(com|fr|net|org)')) { $trouves.Add("$($f.FullName.Substring($app.Length + 1)) : adresse [$($mm.Value)]") }
+      foreach ($mm in [regex]::Matches($vue, '[A-Za-z]:\\Users\\[^\\"<>|\r\n\0]{2,}')) { $trouves.Add("$($f.FullName.Substring($app.Length + 1)) : dossier [$($mm.Value)]") }
+    }
   }
   if ($trouves.Count -gt 0) { $trouves | Sort-Object -Unique | ForEach-Object { Write-Output "  TROUVE : $_" }; throw 'Des donnees de ce PC sont dans le programme : rien n''est fabrique.' }
   Write-Output "  rien trouve ($($mots.Count) mots cherches dans $($fichiers.Count) fichiers, plus les adresses de courriel et les dossiers d'utilisateur)"
@@ -97,6 +109,8 @@ try {
     & $sig.Signtool @a @cibles
     if ($LASTEXITCODE -ne 0) { throw 'La signature a rate.' }
   }
+  # Un fichier signature.json qui ne mene a aucun signtool : on s'arrete, plutot que de sortir sans le dire un fichier pas signe.
+  if ($sig -and -not ($sig.Signtool -and (Test-Path $sig.Signtool))) { throw "signature.json existe, mais signtool est introuvable ([$($sig.Signtool)]) : corrige le chemin, ou retire signature.json pour fabriquer sans signature." }
   if ($sig -and $sig.Signtool -and (Test-Path $sig.Signtool)) {
     Add-Signature @("$app\TarkovSentinel.exe", "$app\TarkovSentinel.dll")
     $signe = $true
@@ -130,8 +144,10 @@ namespace TarkovSentinelSetup
 }
 "@
   [IO.File]::WriteAllText("$Travail\Paquet.cs", $paquet, (New-Object Text.UTF8Encoding($false)))
-  $final = if ($Abimer) { "$Sortie\TarkovSentinel-Setup-$Version-ABIME-ESSAI.exe" } else { "$Sortie\TarkovSentinel-Setup-$Version.exe" }
-  if (Test-Path $final) { Remove-Item $final -Force }
+  # Le fichier est fabrique, signe et analyse dans le dossier de travail. Il n'arrive dans le dossier de sortie qu'a la toute fin :
+  # si une etape rate, rien qui ressemble a un fichier fini n'y traine.
+  $nomFinal = if ($Abimer) { "TarkovSentinel-Setup-$Version-ABIME-ESSAI.exe" } else { "TarkovSentinel-Setup-$Version.exe" }
+  $final = "$Travail\$nomFinal"
   $cadre = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
   $refs = 'System.dll', 'System.Core.dll', 'System.Drawing.dll', 'System.Windows.Forms.dll', 'System.IO.Compression.dll', 'System.IO.Compression.FileSystem.dll', 'Microsoft.CSharp.dll' | ForEach-Object { "/r:$cadre\$_" }
   $sortieCsc = & $Csc /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 /warn:4 "/win32icon:$Racine\source\barak.ico" "/win32manifest:$Ici\app.manifest" "/resource:$zip,app.zip" @refs "/out:$final" "$Ici\Setup.cs" "$Travail\Paquet.cs" | Out-String
@@ -140,13 +156,7 @@ namespace TarkovSentinelSetup
   if ($signe) { Add-Signature @($final); Write-Output '  installateur signe' }
   $taille = (Get-Item $final).Length
   $sha = (Get-FileHash -LiteralPath $final -Algorithm SHA256).Hash.ToLowerInvariant()
-  if (-not $Abimer) { [IO.File]::WriteAllText("$Sortie\TarkovSentinel-Setup-$Version.sha256.txt", "$sha  TarkovSentinel-Setup-$Version.exe`r`n", (New-Object Text.UTF8Encoding($false))) }
-  if (-not $Abimer -and (Test-Path "$Ici\LISEZ-MOI.txt")) {
-    # Le mode d'emploi pour celui qui recoit le fichier (avec la marque d'encodage, pour que le Bloc-notes affiche bien les accents).
-    $mode = [IO.File]::ReadAllText("$Ici\LISEZ-MOI.txt", [Text.Encoding]::UTF8).Replace('{VERSION}', $Version).Replace("`r`n", "`n").Replace("`n", "`r`n")
-    [IO.File]::WriteAllText("$Sortie\LISEZ-MOI.txt", $mode, (New-Object Text.UTF8Encoding($true)))
-  }
-  Write-Output "  $final"
+  Write-Output "  $nomFinal"
   Write-Output "  $([Math]::Round($taille / 1MB, 2)) Mo ; SHA-256 : $sha"
   Write-Output "  signature : $((Get-AuthenticodeSignature -LiteralPath $final).Status)"
 
@@ -161,7 +171,17 @@ namespace TarkovSentinelSetup
       if ($LASTEXITCODE -eq 2) { throw "L'antivirus de Windows signale le fichier : ne le distribue pas, regarde pourquoi." }
     } else { Write-Output '  antivirus de Windows introuvable sur ce PC : analyse non faite' }
   }
+  # ---------- 6. Tout est bon : le fichier, son empreinte et son mode d'emploi arrivent dans le dossier de sortie ----------
+  $pose = "$Sortie\$nomFinal"
+  Copy-Item -LiteralPath $final -Destination $pose -Force
+  if ((Get-FileHash -LiteralPath $pose -Algorithm SHA256).Hash.ToLowerInvariant() -ne $sha) { throw "La copie vers $Sortie n'est pas identique au fichier fabrique." }
+  if (-not $Abimer) { [IO.File]::WriteAllText("$Sortie\TarkovSentinel-Setup-$Version.sha256.txt", "$sha  TarkovSentinel-Setup-$Version.exe`r`n", (New-Object Text.UTF8Encoding($false))) }
+  if (-not $Abimer -and (Test-Path "$Ici\LISEZ-MOI.txt")) {
+    # Le mode d'emploi pour celui qui recoit le fichier (avec la marque d'encodage, pour que le Bloc-notes affiche bien les accents).
+    $mode = [IO.File]::ReadAllText("$Ici\LISEZ-MOI.txt", [Text.Encoding]::UTF8).Replace('{VERSION}', $Version).Replace("`r`n", "`n").Replace("`n", "`r`n")
+    [IO.File]::WriteAllText("$Sortie\LISEZ-MOI.txt", $mode, (New-Object Text.UTF8Encoding($true)))
+  }
   Write-Output ''
-  Write-Output "FAIT : $final"
+  Write-Output "FAIT : $pose"
 }
 finally { Remove-Item $Travail -Recurse -Force -ErrorAction SilentlyContinue }

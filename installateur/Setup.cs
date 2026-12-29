@@ -5,7 +5,7 @@
 // Ce qu'il fait, et rien d'autre :
 //   - pose le programme dans  %LOCALAPPDATA%\Programs\TarkovSentinel  (dossiers app, donnees, et dotnet s'il en faut un) ;
 //   - si le .NET 10 dont le programme a besoin n'est pas deja dans Windows, le telecharge chez Microsoft, verifie la signature
-//     de Microsoft sur chaque fichier, et le pose dans le dossier du programme (rien n'est installe dans Windows) ;
+//     de Microsoft sur chaque fichier de programme (.dll, .exe), et le pose dans le dossier du programme (rien n'est installe dans Windows) ;
 //   - cree les raccourcis, l'inscription dans « Applications installees », et l'option « lancer avec Windows » si elle est cochee ;
 //   - lance le programme une fois en mode controle pour verifier qu'il demarre, et revient en arriere si ce n'est pas le cas.
 // La desinstallation enleve tout cela. Il ne touche ni au jeu, ni aux fichiers personnels, ni aux reglages de Windows ou de l'antivirus.
@@ -349,7 +349,7 @@ namespace TarkovSentinelSetup
                 }
                 if (!Complet(neuf, out detail)) throw new Echec("Le .NET reçu de Microsoft n'est pas complet (" + detail + ").");
 
-                dire("Je vérifie la signature de Microsoft sur chaque fichier...", 68);
+                dire("Je vérifie la signature de Microsoft sur chaque fichier de programme...", 68);
                 var executables = Directory.GetFiles(neuf, "*.*", SearchOption.AllDirectories).Where(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)).ToList();
                 var refuses = executables.Where(f => !Signature.DeMicrosoft(f)).ToList();
                 Notes.Ecrire("  signature de Microsoft : " + (executables.Count - refuses.Count) + " fichiers sur " + executables.Count);
@@ -448,7 +448,7 @@ namespace TarkovSentinelSetup
                 foreach (var v in new[] { "DOTNET_ROOT", "DOTNET_ROOT_X64", "DOTNET_ROOT(x86)" }) if (psi.EnvironmentVariables.ContainsKey(v)) psi.EnvironmentVariables.Remove(v);
                 using (var p = Process.Start(psi))
                 {
-                    if (!p.WaitForExit(90000)) { try { p.Kill(); } catch { } resultat = "le programme n'a pas répondu en 90 secondes"; return false; }
+                    if (!p.WaitForExit(90000)) { try { p.Kill(); p.WaitForExit(5000); } catch { } resultat = "le programme n'a pas répondu en 90 secondes"; return false; }
                     if (File.Exists(fichier)) resultat = File.ReadAllText(fichier).Trim();
                     else resultat = "le programme s'est arrêté sans rien dire (code " + p.ExitCode + ")";
                     return p.ExitCode == 0 && resultat.StartsWith("OK ");
@@ -463,6 +463,8 @@ namespace TarkovSentinelSetup
     static class Installation
     {
         public static bool DejaLa { get { return File.Exists(Lieux.Exe); } }
+        /// <summary>Vrai quand une installation ratee n'a pas pu tout remettre comme avant : la fenetre le dit au lieu de promettre le contraire.</summary>
+        public static bool RetourIncomplet;
 
         public static string VersionInstallee()
         {
@@ -475,7 +477,9 @@ namespace TarkovSentinelSetup
             int majeur = 0;
             try { majeur = Convert.ToInt32(Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentMajorVersionNumber", 0) ?? 0); } catch { }
             if (majeur < 10) throw new Echec("Tarkov Sentinel demande Windows 10 ou Windows 11.");
-            Notes.Ecrire("PC : Windows " + majeur + " 64 bits (" + Environment.OSVersion.Version + ")");
+            // Windows 11 porte encore le numero 10 : c'est le numero de construction qui les distingue (22000 et plus = Windows 11).
+            string nomWindows = majeur == 10 && Environment.OSVersion.Version.Build >= 22000 ? "11" : majeur.ToString();
+            Notes.Ecrire("PC : Windows " + nomWindows + " 64 bits (" + Environment.OSVersion.Version + ")");
             try
             {
                 Directory.CreateDirectory(Lieux.Dossier);
@@ -523,9 +527,12 @@ namespace TarkovSentinelSetup
             Notes.Ecrire("=== Installation de " + Lieux.Nom + " " + Paquet.Version + " dans " + Lieux.Dossier + " ===");
             dire("Je regarde ce PC...", 3);
             VerifierPc();
-            bool maj = DejaLa, dotnetAvant = Directory.Exists(Lieux.DotNet), donneesAvant = Directory.Exists(Lieux.Donnees);
-            string avant = maj ? VersionInstallee() : null;
-            if (maj) Notes.Ecrire("Deja installe (version " + avant + ") : mise a jour, les donnees sont gardees");
+            // Un dossier du programme deja la, meme sans son fichier principal (retire par un antivirus, par exemple), se traite comme
+            // une mise a jour : on le met de cote et on pose le nouveau, sans toucher a ce qui etait inscrit dans Windows.
+            bool maj = DejaLa || Directory.Exists(Lieux.App), dotnetAvant = Directory.Exists(Lieux.DotNet), donneesAvant = Directory.Exists(Lieux.Donnees);
+            string avant = DejaLa ? VersionInstallee() : null;
+            if (maj) Notes.Ecrire("Deja installe (version " + (avant ?? "inconnue : le fichier du programme manque") + ") : mise a jour, les donnees sont gardees");
+            RetourIncomplet = false;
 
             if (Programme.EnMarche(Lieux.Dossier).Count > 0)
             {
@@ -543,6 +550,18 @@ namespace TarkovSentinelSetup
             // Mise a jour : une copie de tes quetes et de tes reglages, puis l'ancien programme est mis de cote (pour revenir en arriere).
             if (maj)
             {
+                // Si le dossier « donnees » a cote du programme a ete enleve a la main, le programme a range ses donnees dans app\donnees.
+                // On les remet a leur place AVANT de mettre l'ancien programme de cote : sinon elles partiraient avec lui a la fin.
+                string dedans = Path.Combine(Lieux.App, "donnees");
+                if (!donneesAvant && Directory.Exists(dedans))
+                {
+                    try { Directory.Move(dedans, Lieux.Donnees); Notes.Ecrire("Donnees trouvees dans app\\donnees : remises dans " + Lieux.Donnees); }
+                    catch (Exception ex)
+                    {
+                        DotNet.Supprimer(neuf);
+                        throw new Echec("Tes quêtes sont rangées dans le dossier du programme, et je n'arrive pas à les mettre à l'abri :\n" + ex.Message + "\n\nLa mise à jour est arrêtée. Rien n'a été changé.");
+                    }
+                }
                 try
                 {
                     string copie = Path.Combine(Lieux.Donnees, "sauvegardes", "avant-" + Paquet.Version + "-" + DateTime.Now.ToString("yyyy-MM-dd-HHmmss"));
@@ -575,7 +594,8 @@ namespace TarkovSentinelSetup
                 string resultat;
                 bool ok = Programme.Controle(out resultat);
                 Notes.Ecrire("Controle de demarrage : " + resultat);
-                if (!ok && !aPart)
+                // Quand le programme a demarre et dit lui-meme que sa page manque, le .NET marche : en telecharger un autre n'arrangerait rien.
+                if (!ok && !aPart && !resultat.StartsWith("ERREUR la page du programme manque"))
                 {
                     // Reparation automatique : le .NET de Windows ne suffit pas en vrai, on en pose un a part et on recommence.
                     Notes.Ecrire("Le programme ne demarre pas avec le .NET de Windows : je pose un .NET a part");
@@ -599,7 +619,13 @@ namespace TarkovSentinelSetup
                 const string description = "Tarkov Sentinel - Your Tactical Companion";
                 Raccourci.Creer(Lieux.LienMenu, Lieux.Exe, Lieux.App, description);
                 Notes.Ecrire("Raccourci du menu Demarrer : " + Lieux.LienMenu);
-                if (o.Bureau) { Raccourci.Creer(Lieux.LienBureau, Lieux.Exe, Lieux.App, description); Notes.Ecrire("Raccourci du Bureau : " + Lieux.LienBureau); }
+                bool sansBureau = false;
+                if (o.Bureau)
+                {
+                    // L'icone du Bureau est un plus : si Windows la refuse (Bureau protege, ou range ailleurs), l'installation continue sans elle.
+                    try { Raccourci.Creer(Lieux.LienBureau, Lieux.Exe, Lieux.App, description); Notes.Ecrire("Raccourci du Bureau : " + Lieux.LienBureau); }
+                    catch (Exception ex) { sansBureau = true; Notes.Ecrire("Raccourci du Bureau pas cree (" + ex.Message + ") : l'installation continue sans lui"); }
+                }
 
                 // Le desinstalleur : une copie de ce fichier, dans le dossier du programme.
                 string moi = Assembly.GetExecutingAssembly().Location;
@@ -632,7 +658,8 @@ namespace TarkovSentinelSetup
                 string resume = (maj ? "Mise à jour faite : " + Lieux.Nom + " " + Paquet.Version + (avant != null ? " (avant : " + avant + ")" : "") + ". Tes quêtes et tes réglages sont gardés."
                         : Lieux.Nom + " " + Paquet.Version + " est installé.")
                     + "\r\n.NET : " + (aPart ? "rangé avec le programme (rien n'est installé dans Windows)." : "celui de Windows convient.")
-                    + "\r\nContrôle de démarrage : réussi.";
+                    + "\r\nContrôle de démarrage : réussi."
+                    + (sansBureau ? "\r\nL'icône du Bureau n'a pas pu être créée : passe par le menu Démarrer." : "");
                 Notes.Ecrire("=== Termine ===");
                 return resume;
             }
@@ -644,6 +671,8 @@ namespace TarkovSentinelSetup
                     try
                     {
                         DotNet.Supprimer(Lieux.App); DotNet.Supprimer(neuf);
+                        // Un .NET a part pose pendant cette installation ratee repart aussi : on revient a l'etat d'avant, pas a un melange.
+                        if (maj && !dotnetAvant) DotNet.Supprimer(Lieux.DotNet);
                         if (maj && Directory.Exists(ancien)) { Directory.Move(ancien, Lieux.App); Notes.Ecrire("Retour en arriere : la version d'avant est remise"); }
                         else if (!maj)
                         {
@@ -656,7 +685,7 @@ namespace TarkovSentinelSetup
                             Notes.Ecrire("Retour en arriere : ce qui avait ete pose est retire");
                         }
                     }
-                    catch (Exception ex) { Notes.Ecrire("Retour en arriere incomplet : " + ex.Message); }
+                    catch (Exception ex) { RetourIncomplet = true; Notes.Ecrire("Retour en arriere incomplet : " + ex.Message); }
                 }
                 Notes.Sauver(reussi || maj ? Path.Combine(Lieux.Dossier, "installation.txt") : null);
             }
@@ -898,8 +927,11 @@ namespace TarkovSentinelSetup
                 texte.ForeColor = erreur == null ? Color.FromArgb(150, 210, 150) : Color.FromArgb(240, 150, 140);
                 texte.Text = erreur == null
                     ? resume + (o.Desinstaller ? "" : "\n\nAu premier lancement, Tarkov Sentinel télécharge les cartes et les quêtes (une minute, il faut Internet) et trouve le jeu tout seul."
-                        + "\nPour le retrouver : l'icône « Tarkov Sentinel » sur le Bureau ou dans le menu Démarrer.\nPour l'enlever : Windows, Applications installées, Tarkov Sentinel, Désinstaller.")
-                    : "Ça n'a pas marché.\n\n" + erreur + "\n\nRien n'a été laissé à moitié fait.";
+                        + "\nPour le retrouver : l'icône « Tarkov Sentinel » " + (File.Exists(Lieux.LienBureau) ? "sur le Bureau ou " : "") + "dans le menu Démarrer."
+                        + "\nPour l'enlever : Paramètres de Windows, Applications, Tarkov Sentinel, Désinstaller.")
+                    : "Ça n'a pas marché.\n\n" + erreur + "\n\n" + (Installation.RetourIncomplet
+                        ? "Attention : je n'ai pas réussi à tout remettre comme avant. Tes quêtes et tes réglages ne sont pas touchés. Relance ce fichier d'installation pour réparer."
+                        : "Rien n'a été laissé à moitié fait.");
                 foreach (var c in new Control[] { caseBureau, caseF10, caseWindows, caseLancer }) c.Visible = false;
                 bouton.Visible = false; fermer.Enabled = true; fermer.Text = "Fermer"; AcceptButton = fermer;
                 if (erreur == null && !o.Desinstaller && !o.SansLancer) Ouvrir();
@@ -968,7 +1000,7 @@ namespace TarkovSentinelSetup
             catch (Exception ex)
             {
                 Notes.Ecrire("ERREUR IMPREVUE : " + ex); Notes.Sauver(o.FichierJournal);
-                if (!o.Silencieux) MessageBox.Show("L'installation n'a pas pu démarrer :\n\n" + ex.Message, Lieux.Nom);
+                if (!o.Silencieux) MessageBox.Show((o.Desinstaller ? "La désinstallation" : "L'installation") + " n'a pas pu démarrer :\n\n" + ex.Message, Lieux.Nom);
                 return 2;
             }
         }
@@ -991,10 +1023,14 @@ namespace TarkovSentinelSetup
                         + "Le jeu, tes captures et tes fichiers ne sont pas touchés.", "Désinstaller " + Lieux.Nom, MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.OK) return 3;
                 }
                 string copie = Path.Combine(Path.GetTempPath(), "TarkovSentinel-desinstallation-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".exe");
-                File.Copy(moi, copie, true);
                 string a = "/suite \"" + dossier.TrimEnd('\\') + "\" /silencieux" + (o.Silencieux ? "" : " /dire") + (Lieux.RacineEssai != null ? " /racine-essai \"" + Lieux.RacineEssai.TrimEnd('\\') + "\"" : "")
                     + (o.FichierJournal != null ? " /journal \"" + o.FichierJournal + "\"" : "");
-                Process.Start(new ProcessStartInfo(copie, a) { UseShellExecute = false, WorkingDirectory = Path.GetTempPath() });
+                try
+                {
+                    File.Copy(moi, copie, true);
+                    Process.Start(new ProcessStartInfo(copie, a) { UseShellExecute = false, WorkingDirectory = Path.GetTempPath() });
+                }
+                catch { try { File.Delete(copie); } catch { } throw; }   // la copie ne reste pas dans le dossier temporaire si elle n'a pas pu partir
                 return 0;
             }
 

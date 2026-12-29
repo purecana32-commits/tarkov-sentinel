@@ -22,7 +22,7 @@ INSTALLER
 3. Clique « Installer ». Il n'y a rien d'autre à régler :
    - il s'installe dans ton dossier personnel (pas besoin d'être administrateur) ;
    - s'il manque « .NET 10 » de Microsoft, il le télécharge chez Microsoft (environ 90 Mo),
-     vérifie la signature de Microsoft sur chaque fichier, et le range avec le programme ;
+     vérifie la signature de Microsoft sur chaque fichier de programme (.dll, .exe), et le range avec le programme ;
    - il trouve le jeu (Steam ou lanceur BSG) et SPT tout seul, même sur un autre disque ;
    - si son port est déjà pris par un autre programme, il en prend un autre ;
    - la touche F9 fait passer la carte devant le jeu (si F9 est prise, il en choisit une autre et te le dit) ;
@@ -51,7 +51,7 @@ Si la nouvelle version ne démarre pas, il remet l'ancienne.
 
 DÉSINSTALLER
 ------------
-Paramètres de Windows, Applications, Applications installées, « Tarkov Sentinel », Désinstaller.
+Paramètres de Windows, Applications, Applications installées (sous Windows 10 : « Applications et fonctionnalités »), « Tarkov Sentinel », Désinstaller.
 
 Tout est enlevé : le programme, tes réglages, ta progression, les sauvegardes, les journaux,
 les raccourcis, le lancement avec Windows, et le .NET rangé avec le programme.
