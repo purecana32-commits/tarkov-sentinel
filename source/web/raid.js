@@ -231,6 +231,9 @@ function majBarre() {
   const br = $('#btnReglages'), soucis = ETAT.diag.soucis || 0;
   br.classList.toggle('souci', soucis > 0);
   br.title = soucis > 0 ? 'Réglages : ' + soucis + (soucis > 1 ? ' problèmes à régler' : ' problème à régler') : 'Réglages';
+  // Le numéro de version, toujours sous les yeux à côté du nom (le même que dans les réglages).
+  const ve = $('#version'), tv = ETAT.diag.version ? 'v' + ETAT.diag.version : '';
+  if (ve && ve.textContent !== tv) ve.textContent = tv;
   majChrono();
 }
 setInterval(() => {

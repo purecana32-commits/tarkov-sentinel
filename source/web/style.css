@@ -57,6 +57,8 @@ svg.ic.rouge{color:var(--rouge)}
 .logo{display:flex;align-items:center;gap:.6rem;flex:none}
 .logo img{width:1.9rem;height:1.9rem;display:block}
 .logo b{font:600 1.02rem/1 var(--titre);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.logo small{font-size:.74rem;line-height:1;color:var(--doux);letter-spacing:.04em;white-space:nowrap;margin-left:-.2rem}
+.logo small:empty{display:none}
 #choixCarte{appearance:none;-webkit-appearance:none;background:var(--fond4) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393a1ad' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") no-repeat right .55rem center/1rem;border:1px solid var(--trait2);border-radius:var(--r);height:2.5rem;padding:0 2rem 0 .8rem;font-weight:700;font-size:1.02rem;max-width:46vw;min-width:0;text-overflow:ellipsis;transition:border-color var(--vite),background-color var(--vite)}
 #choixCarte:hover{border-color:var(--or)}
 #choixCarte option{background:var(--fond3);color:var(--texte)}
@@ -511,6 +513,9 @@ button.pastille.mode:hover{border-color:var(--or)}
   #barre{gap:.35rem;padding:0 .5rem;padding-left:max(.5rem,env(safe-area-inset-left));padding-right:max(.5rem,env(safe-area-inset-right));height:3.1rem}
   .logo b,#statut,#btnTel{display:none}
   .logo img{width:1.65rem;height:1.65rem}
+  /* Le numéro de version passe sous le logo : il ne prend pas de place en largeur. */
+  .logo{flex-direction:column;gap:.12rem}
+  .logo small{font-size:.6rem;margin:0;letter-spacing:0}
   #choixCarte{font-size:.98rem;padding-left:.6rem;padding-right:1.6rem;max-width:36vw;min-width:5.25rem;flex:0 1 auto}
   .pastille{padding:0 .55rem;font-size:.84rem}
   #barre button.pastille.mode{padding:0 .55rem;font-size:.84rem;max-width:none;overflow:visible;height:2.5rem}
