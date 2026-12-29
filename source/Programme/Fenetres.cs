@@ -51,7 +51,9 @@ public static class Fenetres
     /// <summary>La fenêtre de la carte, si elle est ouverte (IntPtr.Zero sinon).</summary>
     public static IntPtr Trouver()
     {
-        IntPtr trouve = IntPtr.Zero;
+        // La fenêtre de la carte porte exactement ce titre. Une fenêtre de navigateur dont le titre ne fait que commencer
+        // pareil (une recherche « tarkov sentinel », une page GitHub) ne sert que s'il n'y a pas de titre exact.
+        IntPtr exact = IntPtr.Zero, proche = IntPtr.Zero;
         EnumWindows((h, l) =>
         {
             if (!IsWindowVisible(h)) return true;
@@ -61,10 +63,12 @@ public static class Fenetres
                 if (!c.ToString().StartsWith("Chrome_WidgetWin")) return true;
             }
             var t = new StringBuilder(200); GetWindowText(h, t, 200);
-            if (t.ToString().StartsWith(Titre, StringComparison.OrdinalIgnoreCase)) { trouve = h; return false; }
+            string titre = t.ToString();
+            if (titre.Equals(Titre, StringComparison.OrdinalIgnoreCase)) { exact = h; return false; }
+            if (proche == IntPtr.Zero && titre.StartsWith(Titre, StringComparison.OrdinalIgnoreCase)) proche = h;
             return true;
         }, IntPtr.Zero);
-        return trouve;
+        return exact != IntPtr.Zero ? exact : proche;
     }
 
     /// <summary>Attend que la fenêtre de la carte soit ouverte (12 secondes au plus), puis la pose à cet endroit.</summary>

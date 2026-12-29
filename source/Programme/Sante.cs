@@ -28,8 +28,16 @@ public static class Sante
             {
                 var m = File.ReadAllText(Marqueur).Split('|');
                 bool encoreLa = false;
+                // On regarde seulement dans la liste des programmes en marche que Windows donne à tout le monde, et seulement
+                // ceux qui portent notre nom : aucun autre programme n'est ouvert, même si Windows lui a redonné ce numéro.
                 if (m.Length >= 2 && int.TryParse(m[0], out int pid) && pid != Environment.ProcessId)
-                    try { using var p = Process.GetProcessById(pid); encoreLa = p.ProcessName.Equals(Path.GetFileNameWithoutExtension(Environment.ProcessPath), StringComparison.OrdinalIgnoreCase); } catch { }
+                    try
+                    {
+                        var l = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Environment.ProcessPath));
+                        encoreLa = l.Any(p => p.Id == pid);
+                        foreach (var p in l) p.Dispose();
+                    }
+                    catch { }
                 if (!encoreLa)
                 {
                     ArretBrutal = m.Length >= 2 ? "lancé le " + m[1] : "date inconnue";

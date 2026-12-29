@@ -76,10 +76,14 @@ public class Config
             catch { try { File.Copy(Fichier, Path.Combine(Program.DossierDonnees, cote), true); } catch { } }
             try { c = Disque.Lire<Config>(Fichier + ".bak"); } catch { }
             Journal.Ecrire("ATTENTION : config.json illisible (" + ex.Message + ") : " + (c != null ? "réglages repris depuis la copie d'avant (config.json.bak)" : "réglages d'origine remis")
-                + ". Le fichier abîmé est gardé sous le nom " + cote + ".");
+                + ". Le fichier abîmé est gardé sous le nom " + cote + "."
+                + " Par prudence, deux réglages sont coupés : « régler la touche de capture tout seul » et « effacer les captures pour de bon ». Rallume-les dans les réglages si tu les veux.");
             repris = true;
         }
         c ??= new Config();
+        // On ne sait plus ce que tu avais choisi en dernier : dans le doute, le programme n'écrit pas dans les réglages du jeu
+        // et n'efface rien pour de bon. (La copie d'avant date d'avant ton dernier changement : elle peut dire le contraire.)
+        if (repris) { c.ReglerCapture = false; c.CapturesDefinitif = false; }
         c.Niveaux ??= new(); c.ModeChoisi ??= ""; c.ToucheDevant ??= ""; c.DevantTaille ??= "grand"; c.Cle ??= ""; c.Camp ??= "pmc";
         // Un fichier modifié à la main ne doit pas pouvoir donner une valeur impossible.
         if (c.Port < 1024 || c.Port > 65535) c.Port = 7420;
