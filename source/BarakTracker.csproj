@@ -17,7 +17,7 @@
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
     <!-- Ce que Windows montre dans les proprietes du fichier (le numero doit suivre Program.Version). -->
-    <Version>1.7.0</Version>
+    <Version>1.7.1</Version>
     <Product>Tarkov Sentinel</Product>
     <AssemblyTitle>Tarkov Sentinel</AssemblyTitle>
     <Description>Tarkov Sentinel - Your Tactical Companion. Carte et quetes pour Escape from Tarkov. Outil non officiel.</Description>
