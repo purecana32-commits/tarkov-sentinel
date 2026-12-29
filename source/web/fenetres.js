@@ -41,7 +41,7 @@ function ouvrirQuete(q) {
     h('div', { class: 'actions' },
       q.video ? h('a', { class: 'bouton', href: 'https://www.youtube.com/watch?v=' + q.video.id, target: '_blank', rel: 'noopener', style: 'text-decoration:none;color:inherit' },
         '▶ Vidéo ' + (q.video.langue === 'fr' ? 'en français' : 'en ' + q.video.langue) + ' · ' + q.video.chaine + ' · ' + q.video.duree) : null,
-      q.wiki ? h('a', { class: 'bouton', href: q.wiki, target: '_blank', rel: 'noopener', style: 'text-decoration:none;color:inherit' }, '🌐 Page du wiki (anglais)') : null,
+      /^https:\/\/escapefromtarkov\.fandom\.com\//.test(q.wiki || '') ? h('a', { class: 'bouton', href: q.wiki, target: '_blank', rel: 'noopener', style: 'text-decoration:none;color:inherit' }, '🌐 Page du wiki (anglais)') : null,
       statut === 'active' ? h('button', { class: 'bouton', onclick: () => { poster('api/quete', { id: q.id, statut: 'finie' }); dlg.close(); } }, '✓ Quête finie') : null,
       statut === 'active' ? h('button', { class: 'bouton', onclick: () => { poster('api/quete', { id: q.id, statut: 'retiree' }); dlg.close(); } }, '✕ Retirer de ma liste') : null,
       statut !== 'active' ? h('button', { class: 'bouton fort', onclick: () => { poster('api/quete', { id: q.id, statut: 'active' }); dlg.close(); } }, '➕ Suivre cette quête') : null));
@@ -101,11 +101,14 @@ function ouvrirWipe() {
     h('p', null, 'Tu recommences un personnage en ', h('b', null, mode), ' ? Tarkov Sentinel repart alors de zéro pour ce mode :'),
     h('ul', null, ['tes quêtes en cours et finies', 'les cases cochées et les compteurs', 'les clés que tu as dit avoir', 'ton niveau (retour au niveau 1)'].map(t => h('li', null, t))),
     h('p', { class: 'doux' }, 'Les autres modes ne bougent pas. Rien n\'est touché dans le jeu. Une copie de secours est gardée dans le dossier donnees\\sauvegardes.'),
+    h('p', { class: 'doux' }, 'Tu as déjà pris des quêtes avec le nouveau personnage ? Après la remise à zéro, fais une capture de ta liste de quêtes (Personnage, puis Quêtes) : elles reviennent.'),
     occupe ? h('p', null, h('b', null, 'Pas pendant un raid : reviens ici une fois sorti.')) : null,
     h('div', { class: 'actions' },
       h('button', { class: 'bouton', onclick: () => dlg.close() }, 'Annuler'),
       h('button', {
         class: 'bouton fort', disabled: occupe, onclick: async ev => {
+          // Le mode a pu changer pendant que la fenêtre était ouverte : on ne remet pas à zéro un autre mode que celui écrit ici.
+          if (nomMode(ETAT.mode) !== mode) { dlg.close(); message('Le mode de jeu a changé entre-temps : rouvre « Nouveau wipe ».', 6000, 'erreur'); return; }
           ev.target.disabled = true;
           let ok = false;
           try { ok = (await poster('api/nouveau-wipe')).ok; } catch { /* rien */ }
@@ -148,6 +151,7 @@ const TAILLES_CAPTURES = [[0, 'Pas de limite'], [500, '500 Mo'], [1024, '1 Go'],
 const TOUCHES_DEVANT = [['', 'Aucune'], ['F2', 'F2'], ['F3', 'F3'], ['F4', 'F4'], ['F6', 'F6'], ['F7', 'F7'], ['F8', 'F8'], ['F9', 'F9'], ['Pause', 'Pause'], ['Insert', 'Inser'], ['End', 'Fin'], ['ScrollLock', 'Arrêt défil']];
 const nomToucheDevant = () => (TOUCHES_DEVANT.find(([v]) => v === ETAT.reglages.toucheDevant) || ['', ''])[1];
 function ouvrirReglages() {
+  if (!ETAT) return;   // la page n'a pas encore reçu l'état du programme
   const corps = h('div', { class: 'dlgCorps' }), rg = ETAT.reglages, d = ETAT.diag;
   const ligne = (titre, detail, controle) => h('div', { class: 'reglage' }, h('div', { class: 'n' }, h('b', null, titre), h('small', null, detail)), controle);
   const liste = (valeur, options, surChoix) => h('select', { onchange: e => surChoix(e.target.value) }, options.map(([v, t]) => h('option', { value: v, selected: String(v) === String(valeur) }, t)));
@@ -269,6 +273,7 @@ function ouvrirReglages() {
 
 // Choix du mode de jeu : automatique (d'après le jeu), PvE ou PvP.
 function ouvrirMode() {
+  if (!ETAT) return;   // la page n'a pas encore reçu l'état du programme
   const corps = h('div', { class: 'dlgCorps' }), occupe = enRaid() || ETAT.raid.chargement, choisi = ETAT.modeChoisi || '';
   const choisir = m => async () => {
     const r = await poster('api/mode', { mode: m });

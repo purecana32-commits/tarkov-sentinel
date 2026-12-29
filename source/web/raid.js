@@ -89,7 +89,7 @@ function rangeeTues() {
     const partout = !(o.cartes || []).length && !(o.pts || []).length;
     if (o.type !== 'shoot' || !o.n || ETAT.coches.includes(o.id) || !(objSurCarte(o) || partout)) continue;
     const n = Math.min(o.n, (ETAT.compteurs || {})[o.id] || 0);
-    l.push(h('button', { class: 'bouton tue', title: q.nom + ' : ' + o.t, onclick: () => poster('api/compteur', { id: o.id, n: n + 1 }) }, '🎯 +1 · ' + court(q.nom, 18) + ' ' + n + '/' + o.n));
+    l.push(h('button', { class: 'bouton tue', title: q.nom + ' : ' + o.t, onclick: () => poster('api/compteur', { id: o.id, n: Math.min(o.n, ((ETAT.compteurs || {})[o.id] || 0) + 1) }) }, '🎯 +1 · ' + court(q.nom, 18) + ' ' + n + '/' + o.n));
   }
   return l.length ? h('div', { class: 'rangee tues' }, l.slice(0, 3)) : null;
 }

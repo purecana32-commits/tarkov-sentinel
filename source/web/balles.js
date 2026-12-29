@@ -14,6 +14,7 @@ const texteClasse = b => b.classe ? 'perce classe ' + b.classe : 'ne perce pas';
 const pasEncore = x => x.manque === x.marchand + ' niveau ' + x.niv ? ' — ton marchand n\'est pas encore à ce niveau' : ' — il te faut : ' + x.manque;
 
 function ouvrirBalles() {
+  if (!ETAT) return;   // la page n'a pas encore reçu l'état du programme
   const corps = h('div', { class: 'dlgCorps balles' }), zMarchands = h('div'), zTrouve = h('div', { class: 'liste' }), zPrincipal = h('div'), zPied = h('div');
   const champ = h('input', { class: 'champ', type: 'search', placeholder: 'Ton arme ou ton calibre (AKM, 5.45…)', 'aria-label': 'Ton arme ou ton calibre' });
   const etatMaj = h('span', { class: 'doux' });

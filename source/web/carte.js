@@ -119,6 +119,7 @@ $('#btnCalques').onclick = () => $('#filtres').classList.toggle('ouvert');
 // Écran qui passe de la taille téléphone à la taille PC (ou l'inverse) : on refait les marques et les volets.
 PETIT.addEventListener('change', () => { $('#filtres').classList.remove('ouvert'); $('#etages').classList.remove('ouvert'); if (ETAT) { majMarques(); majGuide(); } });
 $('#btnMoi').onclick = () => {
+  if (!ETAT) return;   // la page n'a pas encore reçu l'état du programme
   const p = posJoueur();
   if (!p) { message('Je ne sais pas encore où tu es. En raid, appuie sur ' + toucheCapture() + '.', 3500); return; }
   suivreJoueur = true; etageAuto = true; etage = etageDe(p.x, p.y, p.z);
@@ -155,6 +156,8 @@ async function choisirCarte(id) {
     return;
   }
   carteId = id; C = BASE.cartes[id]; etage = 0; selection = null;
+  // Le délai « la vue satellite n'arrive pas » repart de zéro pour cette carte : celui de la carte d'avant ne compte plus.
+  clearTimeout(minuterieSat); minuterieSat = 0;
   $('#choixCarte').value = representant(C.grp);
   noter('carte', id);
   // Carte sans plan dessiné (Le labo, Le labyrinthe, Brise-glace) : il n'y a que les images, rien à charger ici.
@@ -164,9 +167,16 @@ async function choisirCarte(id) {
       const txt = await (await fetch('cartes/' + C.svg)).text();
       if (j !== jeton) return;
       const racine = new DOMParser().parseFromString(txt, 'image/svg+xml').documentElement;
-      if (!racine || racine.nodeName.toLowerCase() !== 'svg') throw new Error('pas un dessin');
+      if (!racine || racine.nodeName.toLowerCase() !== 'svg' || racine.namespaceURI !== NS) throw new Error('pas un dessin');
+      // Un plan n'est qu'un dessin. On n'en garde que du dessin : pas de programme, rien qui ne soit pas du SVG,
+      // aucun lien ni aucune image qui partirait ailleurs que dans le fichier lui-même. La racine est nettoyée aussi.
       racine.querySelectorAll('script,foreignObject').forEach(n => n.remove());
-      for (const n of racine.querySelectorAll('*')) for (const a of [...n.attributes]) if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name);
+      const dehors = /url\(\s*['"]?\s*[^#'")\s]/i;
+      for (const n of [racine, ...racine.querySelectorAll('*')]) {
+        if (n.namespaceURI !== NS || (n.localName === 'style' && (/@import/i.test(n.textContent) || dehors.test(n.textContent)))) { n.remove(); continue; }
+        for (const a of [...n.attributes])
+          if (/^on/i.test(a.name) || (/href$/i.test(a.name) && !/^\s*(#|data:image\/)/i.test(a.value)) || dehors.test(a.value)) n.removeAttribute(a.name);
+      }
       racine.removeAttribute('width'); racine.removeAttribute('height');
       racine.setAttribute('preserveAspectRatio', 'xMidYMid meet');
       racine.setAttribute('style', 'position:absolute;left:0;top:0;width:100%;height:100%;display:block');
@@ -186,7 +196,8 @@ async function choisirCarte(id) {
 // sur le PC, donc elles reviennent tout de suite, même sans Internet. Le plan dessiné ne sert plus que de secours :
 // une carte ou un étage sans image satellite, ou des images qui n'arrivent pas.
 let satPanne = '', satVu = '', minuterieSat = 0;
-const satAbsents = new Set();
+// Les carrés d'image qui n'ont pas pu être chargés, avec l'heure : on ne les redemande pas pendant une minute.
+const satAbsents = new Map(), SAT_OUBLI = 60000;
 const sat = $('#sat'), satBase = s('g'), satNet = s('g'), satEtage = s('g');
 sat.append(satBase, satNet, satEtage);
 const satActif = () => !!(C && C.sat && satPanne !== C.sat.u);
@@ -219,12 +230,13 @@ function poserTuiles(groupe, modele, z, liste) {
   const veux = new Set(liste);
   for (const im of [...groupe.children]) { if (im.dataset.m !== modele || !veux.has(im.dataset.c)) im.remove(); else veux.delete(im.dataset.c); }
   for (const c of veux) {
-    if (satAbsents.has(modele + '|' + c)) continue;   // carré qui n'existe pas : on ne le redemande pas
+    // Carré qui n'est pas arrivé (il n'existe pas, ou Internet a coupé) : on ne le redemande pas tout de suite, mais on réessaie plus tard.
+    if (Date.now() - (satAbsents.get(modele + '|' + c) || 0) < SAT_OUBLI) continue;
     const [, x, y] = c.split('/').map(Number);
     const im = s('image', { x: S.ox + x * lu, y: S.oy + y * lv, width: lu + bord, height: lv + bord, preserveAspectRatio: 'none' });
     im.dataset.m = modele; im.dataset.c = c;
     im.addEventListener('load', () => { satVu = S.u; });
-    im.addEventListener('error', () => { if (satVu === S.u) satAbsents.add(modele + '|' + c); im.remove(); });
+    im.addEventListener('error', () => { if (satVu === S.u) satAbsents.set(modele + '|' + c, Date.now()); im.remove(); });
     im.setAttribute('href', modele.replace('{z}', z).replace('{x}', x).replace('{y}', y));
     groupe.append(im);
   }

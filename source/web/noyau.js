@@ -71,7 +71,7 @@ function poster(url, corps) {
 // Double clic involontaire (souris qui rebondit, doigt qui tape deux fois) : le deuxième appui au même endroit, dans le
 // tiers de seconde, ne compte pas. Sinon il annulait le premier (un calque coché puis décoché, une fenêtre ouverte puis
 // refermée). Les boutons faits pour être touchés plusieurs fois de suite restent libres : zoom, compteurs, photos.
-const REPETABLE = '.cpt, #btnPlus, #btnMoins, #dlgPhoto, input, select, a';
+const REPETABLE = '.cpt, .tue, #btnPlus, #btnMoins, #dlgPhoto, input, select, a';
 let dernierClic = { t: -1e9, x: 0, y: 0 };
 document.addEventListener('click', e => {
   if (!e.isTrusted) return;

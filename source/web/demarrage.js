@@ -79,10 +79,11 @@ function surEtat(e) {
   if (e.alerte && e.alerte.t !== alerteVue) { alerteVue = e.alerte.t; if (e.maintenant - e.alerte.t < 20000) message(e.alerte.texte, 9000); }
   const r = e.raid, actif = r.chargement || (r.debut && !r.fin);
   const cleRaid = actif ? r.carte + '|' + (r.debut || 'chargement') : '';
-  if (actif && r.carte && cleRaid !== dernierRaid && (r.carte !== carteId || !C)) {
-    dernierRaid = cleRaid; suivreJoueur = true; etageAuto = true;
-    choisirCarte(r.carte);
-    return;
+  if (actif && r.carte && cleRaid !== dernierRaid) {
+    // Un nouveau raid : la carte te suit de nouveau et se remet sur ton étage, même si c'est la carte déjà affichée
+    // et même si tu avais déplacé la vue pendant le raid d'avant. Ta première capture zoome sur toi.
+    suivreJoueur = true; etageAuto = true; dernierePos = 0;
+    if (r.carte !== carteId || !C) { dernierRaid = cleRaid; choisirCarte(r.carte); return; }
   }
   dernierRaid = cleRaid || dernierRaid;
   const p = posJoueur(), nouvellePos = !!p && p.t !== dernierePos;
