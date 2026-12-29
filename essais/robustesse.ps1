@@ -11,6 +11,13 @@ param(
   [int]$Port = 7433
 )
 $ErrorActionPreference = 'Stop'
+# Garde-fous, avant toute chose. Ces essais remettent a zero les donnees du dossier -Travail : jamais pendant que le jeu
+# tourne, et jamais dans un Tarkov Sentinel installe pour de vrai. Le chemin est mis au propre (ni "\" a la fin, ni chemin relatif),
+# sinon les controles "est-ce bien mon programme d'essai ?" ne reconnaissent plus rien.
+if (@(Get-Process | Where-Object { $_.ProcessName -eq 'EscapeFromTarkov' }).Count -gt 0) { throw 'Le jeu est ouvert : pas d''essai pendant que le jeu tourne.' }
+$Travail = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Travail).TrimEnd('\')
+if ($Travail.Length -lt 4) { throw '-Travail ne peut pas etre la racine d''un disque.' }
+if ((Test-Path -LiteralPath "$Travail\Desinstaller.exe") -or (Test-Path -LiteralPath "$Travail\installation.txt") -or $Travail -like "$env:LOCALAPPDATA\Programs\*") { throw "-Travail est un Tarkov Sentinel installe pour de vrai : pas d'essai dedans ($Travail)" }
 $Ici = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Url = "http://localhost:$Port"
 $D = "$Travail\donnees"
@@ -63,7 +70,7 @@ function Reset-Donnees {
   Copy-Item "$Ici\fixtures\etat.json", "$Ici\fixtures\config.json" "$D\" -Force
   $dossier = "$Travail\logs\log_2026.12.25_14-00-00_1.0.0.0"
   New-Item -ItemType Directory -Force $dossier | Out-Null
-  Set-Content -Path "$dossier\2026.12.25_14-00-00_1.0.0.0 application_000.log" -Value ((Get-Date).AddHours(-1).ToString('yyyy-MM-dd HH:mm:ss.fff') + '|1.0.0.0|Info|application|Session mode: Pve') -Encoding utf8
+  Set-Content -Path "$dossier\2026.12.25_14-00-00_1.0.0.0 application_000.log" -Value ((Get-Date).AddHours(-1).ToString('yyyy-MM-dd HH:mm:ss.fff', [Globalization.CultureInfo]::InvariantCulture) + '|1.0.0.0|Info|application|Session mode: Pve') -Encoding utf8
 }
 # Les quetes vues par la page, sous une forme facile a comparer.
 function Get-Quetes { $q = (Get-Etat).quetes; (($q.PSObject.Properties | Sort-Object Name | ForEach-Object { $_.Name + '=' + $_.Value }) -join ';') }
@@ -99,9 +106,13 @@ try {
   Write-Resultat 'en-tetes de protection sur la page' ($r.Headers['X-Content-Type-Options'] -eq 'nosniff' -and $r.Headers['X-Frame-Options'] -eq 'DENY')
   $r = Invoke-WebRequest "$Url/api/etat" -UseBasicParsing -TimeoutSec 8
   Write-Resultat 'en-tetes de protection sur les donnees' ($r.Headers['X-Content-Type-Options'] -eq 'nosniff')
-  Write-Resultat 'demande mal ecrite : pas de plantage' ((Send-Brut 'cle' '{ceci nest pas du json') -lt 500)
-  Write-Resultat 'demande vide : pas de plantage' ((Send-Brut 'cle' '') -lt 500)
-  Write-Resultat 'demande de 100 Ko : ignoree' ((Send-Brut 'cle' ('{"id":"' + ('x' * 100000) + '","a":true}')) -lt 500)
+  # Une vraie reponse est attendue (entre 200 et 499) : pas de reponse du tout (-1), c'est un programme plante ou bloque.
+  $code = Send-Brut 'cle' '{ceci nest pas du json'
+  Write-Resultat 'demande mal ecrite : pas de plantage' ($code -ge 200 -and $code -lt 500) "(code $code)"
+  $code = Send-Brut 'cle' ''
+  Write-Resultat 'demande vide : pas de plantage' ($code -ge 200 -and $code -lt 500) "(code $code)"
+  $code = Send-Brut 'cle' ('{"id":"' + ('x' * 100000) + '","a":true}')
+  Write-Resultat 'demande de 100 Ko : ignoree' ($code -ge 200 -and $code -lt 500) "(code $code)"
   $code = Send-Brut 'cle' ('{"id":"' + ('x' * 400000) + '","a":true}')
   Write-Resultat 'demande de 400 Ko : refusee sans plantage' ($code -ne 500) "(code $code)"
   Write-Resultat 'les quetes n''ont pas bouge' ((Get-Quetes) -eq $reference)
@@ -193,6 +204,7 @@ try {
   Write-Resultat 'un bon config.json est reecrit' (Test-Json "$D\config.json")
   $null = Stop-Propre
   $c = [IO.File]::ReadAllText("$D\config.json", [Text.Encoding]::UTF8) | ConvertFrom-Json
+  Write-Resultat 'apres une reprise, par prudence : plus de reglage automatique de la touche, plus d''effacement pour de bon' ($c.ReglerCapture -eq $false -and $c.CapturesDefinitif -eq $false -and (Get-Nombre 'Par prudence, deux r.glages sont coup.s') -eq 1)
   $c.BipSecondes = 3; $c.Port = 99999; $c.CapturesMaxMo = -5; $c.DevantTaille = 'geant'; $c.ToucheDevant = 'ToucheQuiNexistePas'; $c.Niveau = 500
   [IO.File]::WriteAllText("$D\config.json", ($c | ConvertTo-Json -Depth 5), $Enc)
   Start-Essai
@@ -201,6 +213,20 @@ try {
   $null = Stop-Propre
   $c = [IO.File]::ReadAllText("$D\config.json", [Text.Encoding]::UTF8) | ConvertFrom-Json
   Write-Resultat 'valeurs impossibles remises dans les limites' ($c.BipSecondes -ge 20 -and $c.Port -eq 7420 -and $c.CapturesMaxMo -ge 0 -and $c.DevantTaille -eq 'grand' -and $c.ToucheDevant -eq '' -and $c.Niveau -eq 0) "(bip $($c.BipSecondes), port $($c.Port), max $($c.CapturesMaxMo), taille $($c.DevantTaille), touche '$($c.ToucheDevant)', niveau $($c.Niveau))"
+
+  # ---------- 7 bis. Un fichier que le joueur peut modifier, mal ecrit (une virgule oubliee) ----------
+  '7 bis. Fichier modifiable mal ecrit'
+  $lieux = [IO.File]::ReadAllBytes("$D\lieux_fr.json"); $sortiesFr = [IO.File]::ReadAllBytes("$D\sorties_fr.json")
+  try {
+    [IO.File]::WriteAllText("$D\lieux_fr.json", '{ "Dorms": "Dortoirs" "Gas Station": "Station" }', $Enc)
+    [IO.File]::WriteAllText("$D\sorties_fr.json", '[ 1, 2 ]', $Enc)
+    Start-Essai
+    Write-Resultat 'lieux_fr.json et sorties_fr.json mal ecrits : le programme demarre quand meme' ([bool](Get-Etat).mode)
+    Write-Resultat 'il le dit au journal, pour chacun des deux fichiers' ((Get-Nombre 'ATTENTION : lieux_fr\.json ne se lit pas') -ge 1 -and (Get-Nombre 'ATTENTION : sorties_fr\.json ne se lit pas') -ge 1)
+    Write-Resultat 'pas d''erreur imprevue' ((Get-Nombre 'ERREUR IMPR') -eq 0 -and -not (Test-Path "$Travail\app\erreur.txt"))
+    $null = Stop-Propre
+  }
+  finally { [IO.File]::WriteAllBytes("$D\lieux_fr.json", $lieux); [IO.File]::WriteAllBytes("$D\sorties_fr.json", $sortiesFr) }
 
   # ---------- 8. Port deja pris par un autre programme ----------
   '8. Port deja pris'
@@ -221,6 +247,27 @@ try {
   Remove-Item "$Travail\app\erreur.txt" -Force -ErrorAction SilentlyContinue
   Start-Essai
   Write-Resultat 'le port libere, il redemarre normalement' ((Get-Nombre "ne s'est pas arr.t. proprement") -eq 0 -and (Get-Etat).mode -eq 'Pve')
+  $null = Stop-Propre
+
+  # ---------- 9. Captures au nom inhabituel ----------
+  '9. Captures au nom inhabituel'
+  Reset-Donnees
+  Start-Essai
+  # On attend que le programme ait fait son premier tour du dossier : ce qui arrive ensuite compte comme une nouvelle capture.
+  foreach ($i in 1..40) { if ((Get-Etat).diag.captures -like 'Captures surveill*') { break }; Start-Sleep -Milliseconds 500 }
+  Start-Sleep -Milliseconds 1500
+  function Add-Image([string]$nom) { Copy-Item -LiteralPath "$Ici\fixtures\capture.png" -Destination "$Travail\captures\$nom" }
+  function Wait-Diag([scriptblock]$test) { foreach ($i in 1..30) { if (& $test (Get-Etat).diag) { return $true }; Start-Sleep -Milliseconds 500 }; $false }
+  $quand = (Get-Date).ToString('yyyy-MM-dd[HH-mm]')
+  Add-Image "${quand}_2.01 (0).png"                # nom vu pour de vrai le 28/12/2026 : le jeu n'avait pas ecrit la position
+  Write-Resultat 'capture sans position : lue comme une capture de menu' (Wait-Diag { param($d) $d.taches -like 'Capture *' })
+  Write-Resultat 'pas de message "nom pas compris" pour elle' ((Get-Etat).diag.inconnu -eq '' -and (Get-Nombre 'capture : nom pas compris') -eq 0)
+  Add-Image 'photo de vacances.png'
+  Write-Resultat 'nom vraiment inconnu : la page est prevenue' (Wait-Diag { param($d) $d.inconnu -eq 'photo de vacances.png' })
+  Write-Resultat 'le journal le note, une seule fois' ((Get-Nombre 'capture : nom pas compris : photo de vacances\.png') -eq 1)
+  Add-Image "${quand}_10.00, 2.00, -30.00_0.00000, 0.70711, 0.00000, 0.70711_5.00 (1).png"
+  Write-Resultat 'une capture comprise ensuite retire le message' (Wait-Diag { param($d) $d.inconnu -eq '' })
+  Write-Resultat 'pas d''erreur imprevue' ((Get-Nombre 'ERREUR IMPR') -eq 0 -and -not (Test-Path "$Travail\app\erreur.txt"))
   $null = Stop-Propre
 }
 finally { Stop-Brutal }

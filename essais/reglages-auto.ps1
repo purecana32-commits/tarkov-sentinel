@@ -15,6 +15,13 @@ param(
   [int]$PortPris = 7453
 )
 $ErrorActionPreference = 'Stop'
+# Garde-fous, avant toute chose. Ces essais remettent a zero les donnees du dossier -Travail : jamais pendant que le jeu
+# tourne, et jamais dans un Tarkov Sentinel installe pour de vrai. Le chemin est mis au propre (ni "\" a la fin, ni chemin relatif),
+# sinon les controles "est-ce bien mon programme d'essai ?" ne reconnaissent plus rien.
+if (@(Get-Process | Where-Object { $_.ProcessName -eq 'EscapeFromTarkov' }).Count -gt 0) { throw 'Le jeu est ouvert : pas d''essai pendant que le jeu tourne.' }
+$Travail = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Travail).TrimEnd('\')
+if ($Travail.Length -lt 4) { throw '-Travail ne peut pas etre la racine d''un disque.' }
+if ((Test-Path -LiteralPath "$Travail\Desinstaller.exe") -or (Test-Path -LiteralPath "$Travail\installation.txt") -or $Travail -like "$env:LOCALAPPDATA\Programs\*") { throw "-Travail est un Tarkov Sentinel installe pour de vrai : pas d'essai dedans ($Travail)" }
 $Url = "http://127.0.0.1:$Port"
 $Donnees = "$Travail\donnees"
 $Exe = "$Travail\app\TarkovSentinel.exe"
@@ -184,6 +191,14 @@ try {
   Write-Resultat 'une touche deja choisie par le joueur (F7) est laissee' (Test-Pareil $F1 $t)
   $t = (Get-Compact '"LeftControl","P"').Replace('AUTRE', '"K"'); Set-Fichier $F1 $t; Invoke-Reglage
   Write-Resultat 'deux touches ensemble choisies par le joueur sont laissees' (Test-Pareil $F1 $t)
+  # La molette de la souris, comme le jeu l'ecrit : a part des touches ("isAxis", "axisName"), avec "keyCode" vide.
+  $molette = '{"isAxis":true,"keyCode":[],"axisName":"Mouse Scroll","positiveAxis":true}'
+  $t = (Get-Compact '"SysReq"').Replace('AUTRE', '"K"').Replace('{"keyName":"MakeScreenshot","variants":[{"keyCode":["SysReq"]}', '{"keyName":"MakeScreenshot","variants":[' + $molette); Set-Fichier $F1 $t; Invoke-Reglage
+  Write-Resultat 'la capture reglee sur la molette de la souris est laissee (rien n''est ecrit dedans)' ($t.Contains('"Mouse Scroll"') -and (Test-Pareil $F1 $t))
+  $e = Wait-Etat { param($e) $e['touche']['defaut'] -eq $false -and $e['touche']['nom'] -match 'molette' } 10
+  Write-Resultat 'et la page annonce la molette, pas "aucune touche"' ($null -ne $e) "($(try { (Get-Etat)['touche']['nom'] } catch { 'pas de reponse' }))"
+  $t = (Get-Compact '"SysReq"').Replace('AUTRE', '"K"').Replace('{"keyCode":["SysReq"]},{"keyCode":[]}', '{"keyCode":["SysReq"]},' + $molette); Set-Fichier $F1 $t; Invoke-Reglage
+  Write-Resultat 'Impr. ecran en premier choix et la molette en deuxieme : laisse aussi' ($t.Contains('"Mouse Scroll"') -and (Test-Pareil $F1 $t))
   $t = $t1.Substring(0, $t1.Length - 9); Set-Fichier $F1 $t; Invoke-Reglage
   Write-Resultat 'un fichier abime (illisible) est laisse tel quel' ((Test-Pareil $F1 $t) -and (Get-Suite) -match "n'a pas la forme attendue, je n'y touche pas")
   $t = (Get-Compact '"SysReq"').Replace('AUTRE', '"F10","F11"'); Set-Fichier $F1 $t; Invoke-Reglage

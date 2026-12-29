@@ -11,6 +11,13 @@ param(
   [int]$Port = 7436
 )
 $ErrorActionPreference = 'Stop'
+# Garde-fous, avant toute chose. Ces essais remettent a zero les donnees du dossier -Travail : jamais pendant que le jeu
+# tourne, et jamais dans un Tarkov Sentinel installe pour de vrai. Le chemin est mis au propre (ni "\" a la fin, ni chemin relatif),
+# sinon les controles "est-ce bien mon programme d'essai ?" ne reconnaissent plus rien.
+if (@(Get-Process | Where-Object { $_.ProcessName -eq 'EscapeFromTarkov' }).Count -gt 0) { throw 'Le jeu est ouvert : pas d''essai pendant que le jeu tourne.' }
+$Travail = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Travail).TrimEnd('\')
+if ($Travail.Length -lt 4) { throw '-Travail ne peut pas etre la racine d''un disque.' }
+if ((Test-Path -LiteralPath "$Travail\Desinstaller.exe") -or (Test-Path -LiteralPath "$Travail\installation.txt") -or $Travail -like "$env:LOCALAPPDATA\Programs\*") { throw "-Travail est un Tarkov Sentinel installe pour de vrai : pas d'essai dedans ($Travail)" }
 $Ici = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Url = "http://localhost:$Port"
 $Donnees = "$Travail\donnees"
@@ -73,7 +80,7 @@ function Reset-Donnees {
   Copy-Item "$Ici\fixtures\etat.json", "$Ici\fixtures\config.json" "$Donnees\" -Force
   $dossier = "$Travail\logs\log_2026.12.25_14-00-00_1.0.0.0"
   New-Item -ItemType Directory -Force $dossier | Out-Null
-  Set-Content -Path "$dossier\2026.12.25_14-00-00_1.0.0.0 application_000.log" -Value ((Get-Date).AddHours(-1).ToString('yyyy-MM-dd HH:mm:ss.fff') + '|1.0.0.0|Info|application|Session mode: Pve') -Encoding utf8
+  Set-Content -Path "$dossier\2026.12.25_14-00-00_1.0.0.0 application_000.log" -Value ((Get-Date).AddHours(-1).ToString('yyyy-MM-dd HH:mm:ss.fff', [Globalization.CultureInfo]::InvariantCulture) + '|1.0.0.0|Info|application|Session mode: Pve') -Encoding utf8
 }
 
 # ---------- De faux fichiers, de la meme forme que ceux de tarkov.dev ----------
@@ -231,7 +238,8 @@ try {
   $null = Set-Marchand $Prapor 0
   Write-Resultat 'Prapor niveau 0 : ramene a 1 (lui est toujours ouvert)' ((Get-Marchand (Get-Balles) $Prapor)['niveau'] -eq 1)
   Write-Resultat 'arme inconnue : refusee' ((Send-Api 'mon-arme' '{"id":"nimporte"}') -eq 400)
-  Write-Resultat 'demande mal ecrite : pas de plantage' ((Send-Api 'marchand' '{ceci nest pas du json') -lt 500)
+  $code = Send-Api 'marchand' '{ceci nest pas du json'
+  Write-Resultat 'demande mal ecrite : pas de plantage' ($code -ge 200 -and $code -lt 500) "(code $code)"
 
   # ---------- 6. Mon arme ----------
   '6. Mon arme'

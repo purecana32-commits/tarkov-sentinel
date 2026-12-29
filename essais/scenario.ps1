@@ -10,10 +10,17 @@
 param(
   [Parameter(Mandatory)][string]$Travail,
   [Parameter(Mandatory)][string]$Sortie,
-  [int]$Port = 7431,
+  [int]$Port = 7432,
   [switch]$GarderEnRaid   # s'arrete en plein raid et laisse le programme d'essai tourner, pour regarder la page
 )
 $ErrorActionPreference = 'Stop'
+# Garde-fous, avant toute chose. Ces essais remettent a zero les donnees du dossier -Travail : jamais pendant que le jeu
+# tourne, et jamais dans un Tarkov Sentinel installe pour de vrai. Le chemin est mis au propre (ni "\" a la fin, ni chemin relatif),
+# sinon les controles "est-ce bien mon programme d'essai ?" ne reconnaissent plus rien.
+if (@(Get-Process | Where-Object { $_.ProcessName -eq 'EscapeFromTarkov' }).Count -gt 0) { throw 'Le jeu est ouvert : pas d''essai pendant que le jeu tourne.' }
+$Travail = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Travail).TrimEnd('\')
+if ($Travail.Length -lt 4) { throw '-Travail ne peut pas etre la racine d''un disque.' }
+if ((Test-Path -LiteralPath "$Travail\Desinstaller.exe") -or (Test-Path -LiteralPath "$Travail\installation.txt") -or $Travail -like "$env:LOCALAPPDATA\Programs\*") { throw "-Travail est un Tarkov Sentinel installe pour de vrai : pas d'essai dedans ($Travail)" }
 $Ici = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Url = "http://localhost:$Port"
 $Enc = New-Object System.Text.UTF8Encoding($false)
@@ -32,7 +39,7 @@ function Wait-Etat([scriptblock]$test, [int]$max = 40) {
   foreach ($i in 1..$max) { try { $e = Get-Etat; if (& $test $e) { return $e } } catch { }; Start-Sleep -Milliseconds 500 }
   throw "le programme n'est pas arrive a l'etat attendu : $test"
 }
-function Get-Heure($secondes) { (Get-Date).AddSeconds($secondes).ToString('yyyy-MM-dd HH:mm:ss.fff') }
+function Get-Heure($secondes) { (Get-Date).AddSeconds($secondes).ToString('yyyy-MM-dd HH:mm:ss.fff', [Globalization.CultureInfo]::InvariantCulture) }
 # Ecrit une ligne a la suite d'un fichier, comme le vrai jeu : sans exiger d'etre seul dessus (le programme le lit en meme temps).
 # Add-Content, lui, refuse d'ecrire pendant qu'un autre programme lit le fichier : l'essai s'arretait alors au hasard.
 function Add-Suite([string]$fichier, [string]$ligne) {
@@ -75,9 +82,18 @@ function Start-Essai {
 }
 
 # ---------- Depart propre ----------
+# Rien n'est efface avant d'etre sur des deux dossiers : -Travail doit etre une copie d'essai (elle a le programme),
+# et -Sortie ne doit contenir que des reponses d'un essai precedent (sinon on n'y touche pas : ce n'est pas le bon dossier).
+if (-not (Test-Path -LiteralPath "$Travail\app\TarkovSentinel.exe")) { throw "pas de programme dans $Travail\app" }
+$Sortie = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Sortie).TrimEnd('\')
+$connus = '^(\d\d-[a-z0-9-]+\.json|base\.json|base\.sha256\.txt|captures\.json|telephone\.json|reponses\.txt|journal\.txt|erreur\.txt|fichiers-captures\.txt)$'
+if (Test-Path -LiteralPath $Sortie) {
+  $autres = @(Get-ChildItem -LiteralPath $Sortie -Force | Where-Object { $_.PSIsContainer -or $_.Name -notmatch $connus })
+  if ($autres.Count -gt 0) { throw "-Sortie contient autre chose que des reponses d'essai ($($autres[0].Name)...) : je n'y touche pas ($Sortie)" }
+}
 Stop-Essai
 New-Item -ItemType Directory -Force $Sortie, "$Travail\captures" | Out-Null
-Remove-Item "$Sortie\*" -Force -ErrorAction SilentlyContinue
+Get-ChildItem -LiteralPath $Sortie -File | Remove-Item -Force -Confirm:$false
 Remove-Item "$Travail\logs\*" -Recurse -Force -ErrorAction SilentlyContinue
 Get-ChildItem "$Travail\captures" -File | Remove-Item -Force -Confirm:$false
 Remove-Item "$Travail\donnees\journal.txt", "$Travail\app\erreur.txt", "$Travail\donnees\en-marche.txt", "$Travail\donnees\etat.json.bak", "$Travail\donnees\config.json.bak", "$Travail\donnees\etat.json.tmp", "$Travail\donnees\config.json.tmp" -Force -ErrorAction SilentlyContinue
@@ -87,6 +103,9 @@ Copy-Item "$Ici\fixtures\etat.json", "$Ici\fixtures\config.json" "$Travail\donne
 New-Item -ItemType Directory -Force $JournalDossier | Out-Null
 Set-Content -Path $JournalJeu -Value ((Get-Heure -3600) + '|1.0.0.0|Info|application|Session mode: Pve') -Encoding utf8
 $script:NoCapture = 0
+# Quoi qu'il arrive ensuite (une attente trop longue, une erreur), le programme d'essai est arrete a la fin.
+$script:Laisser = $false
+try {
 Start-Essai
 
 # ---------- Hors raid ----------
@@ -120,7 +139,7 @@ $e = Get-Etat
 $r += "cible a la main : " + (Send-Api 'cible' @{ type = 'point'; id = 'essai'; nom = 'Point essai'; x = 100; z = 100 })
 Add-Capture 80 28.2 90
 Save-Etat '08-cible-a-la-main'
-if ($GarderEnRaid) { "essai laisse en raid : $Url (pid $(Get-Content "$Travail\pid.txt"))"; return }
+if ($GarderEnRaid) { $script:Laisser = $true; "essai laisse en raid : $Url (pid $(Get-Content "$Travail\pid.txt"))"; return }
 $r += "cible enlevee : " + (Send-Api 'cible' @{})
 $r += "passer : " + (Send-Api 'passer' @{})
 Save-Etat '09-passer'
@@ -183,5 +202,6 @@ $j = Get-Content "$Travail\donnees\journal.txt" -Encoding utf8 | ForEach-Object 
 Save-Texte 'journal.txt' ($j -join "`n")
 Save-Texte 'erreur.txt' $(if (Test-Path "$Travail\app\erreur.txt") { Get-Content "$Travail\app\erreur.txt" -Raw } else { 'aucune' })
 Save-Texte 'fichiers-captures.txt' ((Get-ChildItem "$Travail\captures" -File | ForEach-Object { Get-Stable $_.Name } | Sort-Object) -join "`n")
-Stop-Essai
+}
+finally { if (-not $script:Laisser) { Stop-Essai } }
 "essai fini : " + @(Get-ChildItem $Sortie).Count + " fichiers dans $Sortie"

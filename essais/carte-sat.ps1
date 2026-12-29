@@ -12,6 +12,13 @@ param(
   [int]$Port = 7438
 )
 $ErrorActionPreference = 'Stop'
+# Garde-fous, avant toute chose. Ces essais remettent a zero les donnees du dossier -Travail : jamais pendant que le jeu
+# tourne, et jamais dans un Tarkov Sentinel installe pour de vrai. Le chemin est mis au propre (ni "\" a la fin, ni chemin relatif),
+# sinon les controles "est-ce bien mon programme d'essai ?" ne reconnaissent plus rien.
+if (@(Get-Process | Where-Object { $_.ProcessName -eq 'EscapeFromTarkov' }).Count -gt 0) { throw 'Le jeu est ouvert : pas d''essai pendant que le jeu tourne.' }
+$Travail = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Travail).TrimEnd('\')
+if ($Travail.Length -lt 4) { throw '-Travail ne peut pas etre la racine d''un disque.' }
+if ((Test-Path -LiteralPath "$Travail\Desinstaller.exe") -or (Test-Path -LiteralPath "$Travail\installation.txt") -or $Travail -like "$env:LOCALAPPDATA\Programs\*") { throw "-Travail est un Tarkov Sentinel installe pour de vrai : pas d'essai dedans ($Travail)" }
 $Ici = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Url = "http://localhost:$Port"
 $Dossier = "$Travail\donnees"

@@ -6,8 +6,10 @@ foreach ($n in $noms) {
   if (-not (Test-Path "$Avant\$n")) { "+ $n : nouveau fichier"; $total++; continue }
   if (-not (Test-Path "$Apres\$n")) { "- $n : fichier disparu"; $total++; continue }
   $a = @(Get-Content "$Avant\$n" -Encoding utf8); $b = @(Get-Content "$Apres\$n" -Encoding utf8)
-  $d = @(Compare-Object $a $b)
-  if ($d.Count -eq 0) { continue }
+  # D'abord le texte exact : Compare-Object, lui, ne voit ni un changement d'ordre ni une majuscule changee.
+  if (($a -join "`n") -ceq ($b -join "`n")) { continue }
+  $d = @(Compare-Object $a $b -CaseSensitive)
+  if ($d.Count -eq 0) { $total++; "=== $n : les memes lignes, mais pas dans le meme ordre ==="; continue }
   $total += $d.Count
   "=== $n : $($d.Count) ligne(s) differente(s) ==="
   $d | Select-Object -First $Max | ForEach-Object { $s = [string]$_.InputObject; $(if ($_.SideIndicator -eq '<=') { '  avant : ' } else { '  apres : ' }) + $s.Substring(0, [Math]::Min(230, $s.Length)) }

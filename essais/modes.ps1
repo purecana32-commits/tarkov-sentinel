@@ -18,6 +18,13 @@ param(
   [int]$Port = 7439
 )
 $ErrorActionPreference = 'Stop'
+# Garde-fous, avant toute chose. Ces essais remettent a zero les donnees du dossier -Travail : jamais pendant que le jeu
+# tourne, et jamais dans un Tarkov Sentinel installe pour de vrai. Le chemin est mis au propre (ni "\" a la fin, ni chemin relatif),
+# sinon les controles "est-ce bien mon programme d'essai ?" ne reconnaissent plus rien.
+if (@(Get-Process | Where-Object { $_.ProcessName -eq 'EscapeFromTarkov' }).Count -gt 0) { throw 'Le jeu est ouvert : pas d''essai pendant que le jeu tourne.' }
+$Travail = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Travail).TrimEnd('\')
+if ($Travail.Length -lt 4) { throw '-Travail ne peut pas etre la racine d''un disque.' }
+if ((Test-Path -LiteralPath "$Travail\Desinstaller.exe") -or (Test-Path -LiteralPath "$Travail\installation.txt") -or $Travail -like "$env:LOCALAPPDATA\Programs\*") { throw "-Travail est un Tarkov Sentinel installe pour de vrai : pas d'essai dedans ($Travail)" }
 $Ici = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Url = "http://localhost:$Port"
 $Port2 = $Port + 1
@@ -84,7 +91,7 @@ function Add-Suite([string]$fichier, [string]$ligne) {
   try { $o = [Text.Encoding]::UTF8.GetBytes($ligne + "`r`n"); $fs.Write($o, 0, $o.Length) } finally { $fs.Dispose() }
 }
 function Add-Ligne([string]$texte, [int]$secondes = 0, [string]$niveau = 'Info') {
-  Add-Suite $JournalJeu ((Get-Date).AddSeconds($secondes).ToString('yyyy-MM-dd HH:mm:ss.fff') + "|1.0.0.0|$niveau|application|$texte")
+  Add-Suite $JournalJeu ((Get-Date).AddSeconds($secondes).ToString('yyyy-MM-dd HH:mm:ss.fff', [Globalization.CultureInfo]::InvariantCulture) + "|1.0.0.0|$niveau|application|$texte")
 }
 function Start-Essai([string[]]$Plus = @()) {
   $liste = @('--sans-navigateur', '--muet', '--port', $Port, '--captures', "`"$Travail\captures`"", '--journaux', "`"$Travail\logs`"") + $Plus
@@ -158,7 +165,7 @@ try {
   Copy-Item "$Ici\fixtures\config.json" "$Donnees\" -Force
   Copy-Item "$Ici\fixtures\etat.json" "$Donnees\" -Force
   New-Item -ItemType Directory -Force $JournalDossier | Out-Null
-  Set-Content -Path $JournalJeu -Value ((Get-Date).AddHours(-1).ToString('yyyy-MM-dd HH:mm:ss.fff') + '|1.0.0.0|Info|application|Session mode: Pve') -Encoding utf8
+  Set-Content -Path $JournalJeu -Value ((Get-Date).AddHours(-1).ToString('yyyy-MM-dd HH:mm:ss.fff', [Globalization.CultureInfo]::InvariantCulture) + '|1.0.0.0|Info|application|Session mode: Pve') -Encoding utf8
 
   # ---------- 1. Sans donnees du PvP ----------
   '1. Sans donnees du PvP : tout marche comme avant'
@@ -309,7 +316,10 @@ try {
   $e = Wait-Jeu 'regular'
   Write-Resultat 'et en PvP il s''en sert' ($e -and (Get-Base)['quetes'].ContainsKey($IdEssai2))
   Stop-Essai
-  Start-Essai
+  # Redemarre AVEC le faux Internet (sans lui, le programme d'essai ne telecharge jamais rien et ce controle ne pouvait pas rater),
+  # et laisse le temps a un telechargement de se faire s'il devait y en avoir un.
+  Start-Essai @('--donnees-source', "`"$Internet`"")
+  Start-Sleep -Seconds 8
   Write-Resultat 'au demarrage suivant, il ne retelecharge rien' (([regex]::Matches((Get-Journal), 'donn.es du PvP t.l.charg.es')).Count -eq 1)
 
   # ---------- 9. Premier lancement ----------

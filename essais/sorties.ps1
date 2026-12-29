@@ -5,8 +5,10 @@
 #   - elle survit a un redemarrage en plein raid et disparait a la fin du raid.
 # Rien ici ne touche au vrai programme, a ses donnees, ni au jeu.
 #
-# ATTENTION : la liste des sorties n'a jamais ete vue sur une vraie capture du jeu. Les images de cet essai sont
-# dessinees ici ; elles prouvent que la lecture marche sur du texte net, pas que le jeu l'ecrit exactement comme ca.
+# Les images de cet essai sont dessinees ici : elles prouvent que la lecture marche sur du texte net.
+# La vraie liste du jeu a ete lue pour la premiere fois le 28/12/2026 (Point zero, Echangeur, Douanes) : la plupart des
+# sorties sont reconnues. Deux fautes vues ce jour-la sont rejouees plus bas (le zero du jeu lu "@") ; une ligne de la
+# liste peut encore ne pas etre lue du tout.
 #
 # Usage : powershell -File sorties.ps1 -Travail <Travail>   (meme dossier d'essai que scenario.ps1)
 # Le script finit par "TOUT EST BON" ou par la liste de ce qui a rate (code de sortie 1).
@@ -15,6 +17,13 @@ param(
   [int]$Port = 7437
 )
 $ErrorActionPreference = 'Stop'
+# Garde-fous, avant toute chose. Ces essais remettent a zero les donnees du dossier -Travail : jamais pendant que le jeu
+# tourne, et jamais dans un Tarkov Sentinel installe pour de vrai. Le chemin est mis au propre (ni "\" a la fin, ni chemin relatif),
+# sinon les controles "est-ce bien mon programme d'essai ?" ne reconnaissent plus rien.
+if (@(Get-Process | Where-Object { $_.ProcessName -eq 'EscapeFromTarkov' }).Count -gt 0) { throw 'Le jeu est ouvert : pas d''essai pendant que le jeu tourne.' }
+$Travail = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Travail).TrimEnd('\')
+if ($Travail.Length -lt 4) { throw '-Travail ne peut pas etre la racine d''un disque.' }
+if ((Test-Path -LiteralPath "$Travail\Desinstaller.exe") -or (Test-Path -LiteralPath "$Travail\installation.txt") -or $Travail -like "$env:LOCALAPPDATA\Programs\*") { throw "-Travail est un Tarkov Sentinel installe pour de vrai : pas d'essai dedans ($Travail)" }
 $Ici = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Url = "http://localhost:$Port"
 $D = "$Travail\donnees"
@@ -62,7 +71,7 @@ function Add-Suite([string]$fichier, [string]$ligne) {
   try { $o = [Text.Encoding]::UTF8.GetBytes($ligne + "`r`n"); $fs.Write($o, 0, $o.Length) } finally { $fs.Dispose() }
 }
 function Add-Ligne([string]$texte, [int]$secondes = 0, [string]$niveau = 'Info') {
-  Add-Suite $JournalJeu ((Get-Date).AddSeconds($secondes).ToString('yyyy-MM-dd HH:mm:ss.fff') + "|1.0.0.0|$niveau|application|$texte")
+  Add-Suite $JournalJeu ((Get-Date).AddSeconds($secondes).ToString('yyyy-MM-dd HH:mm:ss.fff', [Globalization.CultureInfo]::InvariantCulture) + "|1.0.0.0|$niveau|application|$texte")
 }
 function Start-Essai {
   $script:Proc = Start-Process $Exe -ArgumentList '--sans-navigateur', '--muet', '--port', $Port, '--captures', "`"$Travail\captures`"", '--journaux', "`"$Travail\logs`"" -WorkingDirectory "$Travail\app" -PassThru
@@ -166,7 +175,7 @@ try {
   Copy-Item "$Ici\fixtures\config.json" "$D\" -Force
   Copy-Item "$Ici\fixtures\etat.json" "$D\" -Force
   New-Item -ItemType Directory -Force $JournalDossier | Out-Null
-  Set-Content -Path $JournalJeu -Value ((Get-Date).AddHours(-1).ToString('yyyy-MM-dd HH:mm:ss.fff') + '|1.0.0.0|Info|application|Session mode: Pve') -Encoding utf8
+  Set-Content -Path $JournalJeu -Value ((Get-Date).AddHours(-1).ToString('yyyy-MM-dd HH:mm:ss.fff', [Globalization.CultureInfo]::InvariantCulture) + '|1.0.0.0|Info|application|Session mode: Pve') -Encoding utf8
   Start-Essai
 
   $base = $Js.DeserializeObject((Get-Texte 'api/base'))
@@ -197,6 +206,11 @@ try {
   $r = Test-Texte (New-Lignes 'EXFILOI Carrefour', 'EXFIL02 Parc a remorques', 'EXFIL03 ZB-IOII', 'EXFIL04 Bateau des contrebandiers 9??')
   $doutes = @{}; foreach ($l in $r['lignes']) { if ($l['ids'].Count) { $doutes[$l['ids'][0]] = $l['doute'] } }
   Write-Resultat 'les vraies fautes du lecteur de Windows (OI, IOII, 9??) : 4 sorties, 4 etiquettes, la derniere "pas sure"' ($r['etiquettes'] -eq 4 -and (Get-Ids $r).Count -eq 4 -and $doutes[$bateau['id']] -eq $true -and $doutes[$zb11['id']] -eq $false -and @($r['lignes'] | Where-Object { $_['texte'] -match 'pas lue' }).Count -eq 0)
+  # Vu pour de vrai le 28/12/2026 sur Douanes : le zero du jeu est barre, le lecteur de Windows le rend "@".
+  $r = Test-Texte (New-Lignes 'EXFIL01 Carrefour', 'EXFIL02 ZB-1@13', 'EXFIL03 ZB-I@II')
+  Write-Resultat 'le zero barre lu "@" (ZB-1@13, ZB-I@II) : ZB-1013 et ZB-1011 sont reconnus' (((Get-Ids $r) -join ',') -eq ((@($carrefour['id'], $zb13['id'], $zb11['id']) | Sort-Object) -join ',')) ((Get-Noms $r) -join ' / ')
+  $r = Test-Texte (New-Lignes 'EXFIL01 Carrefour', 'EXFIL02 ZB-1@14')
+  Write-Resultat 'un "@" ne fait pas inventer une sortie (ZB-1@14 n''existe pas)' (((Get-Ids $r) -join ',') -eq $carrefour['id']) ((Get-Noms $r) -join ' / ')
   $r = Test-Texte (New-Lignes 'EXFIL01 Bateau des contrebandiars', 'EXFIL02 Carrefour')
   Write-Resultat 'une lettre mal lue dans un nom long : reconnu' ((Get-Ids $r) -contains $bateau['id'])
   $r = Test-Texte @((New-Ligne 'Carrefour' 120 1300))

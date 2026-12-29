@@ -10,9 +10,16 @@
 # Le script finit par "TOUT EST BON" ou par la liste de ce qui a rate (code de sortie 1).
 param(
   [Parameter(Mandatory)][string]$Travail,
-  [int]$Port = 7438
+  [int]$Port = 7441
 )
 $ErrorActionPreference = 'Stop'
+# Garde-fous, avant toute chose. Ces essais remettent a zero les donnees du dossier -Travail : jamais pendant que le jeu
+# tourne, et jamais dans un Tarkov Sentinel installe pour de vrai. Le chemin est mis au propre (ni "\" a la fin, ni chemin relatif),
+# sinon les controles "est-ce bien mon programme d'essai ?" ne reconnaissent plus rien.
+if (@(Get-Process | Where-Object { $_.ProcessName -eq 'EscapeFromTarkov' }).Count -gt 0) { throw 'Le jeu est ouvert : pas d''essai pendant que le jeu tourne.' }
+$Travail = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Travail).TrimEnd('\')
+if ($Travail.Length -lt 4) { throw '-Travail ne peut pas etre la racine d''un disque.' }
+if ((Test-Path -LiteralPath "$Travail\Desinstaller.exe") -or (Test-Path -LiteralPath "$Travail\installation.txt") -or $Travail -like "$env:LOCALAPPDATA\Programs\*") { throw "-Travail est un Tarkov Sentinel installe pour de vrai : pas d'essai dedans ($Travail)" }
 $Ici = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Url = "http://localhost:$Port"
 $Donnees = "$Travail\donnees"
@@ -59,7 +66,7 @@ function Reset-Donnees {
   Copy-Item "$Ici\fixtures\etat.json", "$Ici\fixtures\config.json" "$Donnees\" -Force
   $dossier = "$Travail\logs\log_2026.12.25_14-00-00_1.0.0.0"
   New-Item -ItemType Directory -Force $dossier | Out-Null
-  Set-Content -Path "$dossier\2026.12.25_14-00-00_1.0.0.0 application_000.log" -Value ((Get-Date).AddHours(-1).ToString('yyyy-MM-dd HH:mm:ss.fff') + '|1.0.0.0|Info|application|Session mode: Pve') -Encoding utf8
+  Set-Content -Path "$dossier\2026.12.25_14-00-00_1.0.0.0 application_000.log" -Value ((Get-Date).AddHours(-1).ToString('yyyy-MM-dd HH:mm:ss.fff', [Globalization.CultureInfo]::InvariantCulture) + '|1.0.0.0|Info|application|Session mode: Pve') -Encoding utf8
 }
 
 # ---------- Lire le plan ----------
@@ -115,9 +122,9 @@ function Test-Plan($etat) {
       if (-not $prios.ContainsKey($q['id'])) { $fautes += "raid sur $($carte['nom']) : quete inconnue"; continue }
       if ([int]$prios[$q['id']]['rang'] -ne [int]$q['no']) { $fautes += "raid sur $($carte['nom']) : le numero de $($q['nom']) n'est pas celui de la quete" }
       if ($prios[$q['id']]['groupe'] -ne 'raid' -or [int]$prios[$q['id']]['raid'] -gt $no) { $fautes += "raid sur $($carte['nom']) : $($q['nom']) est rangee plus loin que le premier raid ou elle avance" }
-      $ici = 0
-      foreach ($o in (Get-Obligatoires $script:Base['quetes'][$q['id']])) { if ($coches -contains $o['id']) { continue }; if ((Get-LieuxObjectif $o) -contains $lieu) { $ici++ } }
-      if ($ici -lt [int]$q['n'] -or [int]$q['n'] -lt 1) { $fautes += "raid sur $($carte['nom']) : $($q['nom']) annonce $($q['n']) objectif(s), j'en trouve $ici" }
+      $nbIci = 0
+      foreach ($o in (Get-Obligatoires $script:Base['quetes'][$q['id']])) { if ($coches -contains $o['id']) { continue }; if ((Get-LieuxObjectif $o) -contains $lieu) { $nbIci++ } }
+      if ($nbIci -lt [int]$q['n'] -or [int]$q['n'] -lt 1) { $fautes += "raid sur $($carte['nom']) : $($q['nom']) annonce $($q['n']) objectif(s), j'en trouve $nbIci" }
     }
     if ($somme -ne [int]$carte['objectifs']) { $fautes += "raid sur $($carte['nom']) : total d'objectifs faux" }
   }
@@ -188,9 +195,9 @@ try {
     }
     $ferme = [string]$cle['objectif']; $compte = $false
     foreach ($carte in $etat['conseil']['cartes']) { foreach ($q in $carte['quetes']) { if ($q['id'] -eq $queteCle) {
-      $lieu = Get-Lieu $carte['id']; $ici = 0
-      foreach ($o in (Get-Obligatoires $script:Base['quetes'][$queteCle])) { if (@($etat['coches']) -contains $o['id'] -or $o['id'] -eq $ferme) { continue }; if ((Get-LieuxObjectif $o) -contains $lieu) { $ici++ } }
-      if ([int]$q['n'] -gt $ici) { $compte = $true } } } }
+      $lieu = Get-Lieu $carte['id']; $nbIci = 0
+      foreach ($o in (Get-Obligatoires $script:Base['quetes'][$queteCle])) { if (@($etat['coches']) -contains $o['id'] -or $o['id'] -eq $ferme) { continue }; if ((Get-LieuxObjectif $o) -contains $lieu) { $nbIci++ } }
+      if ([int]$q['n'] -gt $nbIci) { $compte = $true } } } }
     Write-Resultat 'l''objectif derriere la porte fermee ne compte plus dans aucun raid' (-not $compte)
     Write-Plan 'le plan reste juste' $etat
     $null = Send-Api 'cle' ('{"id":"' + $cle['ids'][0] + '","a":true}')

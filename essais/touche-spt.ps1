@@ -12,6 +12,13 @@ param(
   [int]$Port = 7445
 )
 $ErrorActionPreference = 'Stop'
+# Garde-fous, avant toute chose. Ces essais remettent a zero les donnees du dossier -Travail : jamais pendant que le jeu
+# tourne, et jamais dans un Tarkov Sentinel installe pour de vrai. Le chemin est mis au propre (ni "\" a la fin, ni chemin relatif),
+# sinon les controles "est-ce bien mon programme d'essai ?" ne reconnaissent plus rien.
+if (@(Get-Process | Where-Object { $_.ProcessName -eq 'EscapeFromTarkov' }).Count -gt 0) { throw 'Le jeu est ouvert : pas d''essai pendant que le jeu tourne.' }
+$Travail = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Travail).TrimEnd('\')
+if ($Travail.Length -lt 4) { throw '-Travail ne peut pas etre la racine d''un disque.' }
+if ((Test-Path -LiteralPath "$Travail\Desinstaller.exe") -or (Test-Path -LiteralPath "$Travail\installation.txt") -or $Travail -like "$env:LOCALAPPDATA\Programs\*") { throw "-Travail est un Tarkov Sentinel installe pour de vrai : pas d'essai dedans ($Travail)" }
 $Url = "http://localhost:$Port"
 $Donnees = "$Travail\donnees"
 $Exe = "$Travail\app\TarkovSentinel.exe"
@@ -77,7 +84,7 @@ try {
   New-Item -ItemType Directory -Force $Reglages, "$JournauxSpt\log_2026.12.27_1-00-00_0.16.9.5.40743", "$Travail\captures" | Out-Null
   $dossierOff = "$JournauxOff\log_2026.12.27_2-00-00_1.0.0.0"
   New-Item -ItemType Directory -Force $dossierOff | Out-Null
-  [IO.File]::WriteAllText("$dossierOff\2026.12.27_2-00-00_1.0.0.0 application_000.log", ((Get-Date).AddMinutes(-5).ToString('yyyy-MM-dd HH:mm:ss.fff') + "|1.0.0.0|Info|application|Session mode: Pve`r`n"), $Enc)
+  [IO.File]::WriteAllText("$dossierOff\2026.12.27_2-00-00_1.0.0.0 application_000.log", ((Get-Date).AddMinutes(-5).ToString('yyyy-MM-dd HH:mm:ss.fff', [Globalization.CultureInfo]::InvariantCulture) + "|1.0.0.0|Info|application|Session mode: Pve`r`n"), $Enc)
 
   '--- SPT, avec seulement la touche d''origine (Impr. ecran) ---'
   Set-ToucheSpt @('SysReq'); Set-EcranSpt 1

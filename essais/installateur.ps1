@@ -17,6 +17,13 @@ param(
   [switch]$SansDotnet     # saute la partie ".NET a part" (la plus longue)
 )
 $ErrorActionPreference = 'Stop'
+# Garde-fous, avant toute chose. Ces essais remettent a zero les donnees du dossier -Travail : jamais pendant que le jeu
+# tourne, et jamais dans un Tarkov Sentinel installe pour de vrai. Le chemin est mis au propre (ni "\" a la fin, ni chemin relatif),
+# sinon les controles "est-ce bien mon programme d'essai ?" ne reconnaissent plus rien.
+if (@(Get-Process | Where-Object { $_.ProcessName -eq 'EscapeFromTarkov' }).Count -gt 0) { throw 'Le jeu est ouvert : pas d''essai pendant que le jeu tourne.' }
+$Travail = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Travail).TrimEnd('\')
+if ($Travail.Length -lt 4) { throw '-Travail ne peut pas etre la racine d''un disque.' }
+if ((Test-Path -LiteralPath "$Travail\Desinstaller.exe") -or (Test-Path -LiteralPath "$Travail\installation.txt") -or $Travail -like "$env:LOCALAPPDATA\Programs\*") { throw "-Travail est un Tarkov Sentinel installe pour de vrai : pas d'essai dedans ($Travail)" }
 $script:Bons = 0; $script:Rates = New-Object System.Collections.Generic.List[string]
 function Write-Resultat([string]$quoi, $ok, [string]$detail = '') {
   if ($ok) { $script:Bons++; "    bon   $quoi  $detail" } else { $script:Rates.Add($quoi); "    RATE  $quoi  $detail" }
@@ -121,7 +128,29 @@ try {
     Write-Resultat 'rien de provisoire laisse' (-not (Test-Path "$Dossier\app.nouveau") -and -not (Test-Path "$Dossier\app.precedent"))
     Write-Resultat 'apres le retour en arriere, le programme redemarre' (Start-Installe)
     Stop-Installes
+    # Le programme a dit lui-meme pourquoi il ne demarre pas (sa page manque) : le .NET marche, il n'y a rien a telecharger.
+    Write-Resultat 'pas de telechargement de .NET quand la panne ne vient pas de .NET' (($j -notmatch 'je pose un \.NET a part') -and -not (Test-Path "$Dossier\dotnet"))
   }
+
+  # ---------- 4 bis. Reparer une installation abimee ----------
+  '4 bis. Le fichier du programme a disparu (retire par un antivirus, par exemple) : relancer le Setup repare'
+  Stop-Installes
+  Remove-Item -LiteralPath $Exe -Force
+  $code = Invoke-Setup $Setup @('/silencieux', '/sans-lancer', '/journal', "`"$Travail\j4b.txt`"")
+  $j = Get-Texte "$Travail\j4b.txt"
+  Write-Resultat 'la reparation reussit' ($code -eq 0 -and (Test-Path $Exe)) "(code $code)"
+  Write-Resultat 'elle est traitee comme une mise a jour (rien de desinscrit)' (($j -match 'Deja installe .* mise a jour') -and (Test-Path "$Cle\Uninstall\TarkovSentinel") -and (Test-Path "$Dossier\Desinstaller.exe"))
+  Write-Resultat 'les donnees sont intactes' ((Get-Texte "$Dossier\donnees\temoin.txt") -match 'mes donnees' -and (Get-Texte "$Dossier\donnees\config.json") -eq $avantCfg)
+  Write-Resultat 'rien de provisoire laisse' (-not (Test-Path "$Dossier\app.nouveau") -and -not (Test-Path "$Dossier\app.precedent"))
+
+  # ---------- 4 ter. Des donnees rangees dans le dossier du programme ----------
+  '4 ter. Donnees rangees dans app\donnees (le dossier donnees d''a cote a ete enleve a la main) : une mise a jour les garde'
+  Move-Item -LiteralPath "$Dossier\donnees" -Destination "$Dossier\app\donnees"
+  $code = Invoke-Setup $Setup @('/silencieux', '/sans-lancer', '/journal', "`"$Travail\j4c.txt`"")
+  $j = Get-Texte "$Travail\j4c.txt"
+  Write-Resultat 'la mise a jour reussit' ($code -eq 0) "(code $code)"
+  Write-Resultat 'les donnees sont remises a leur place avant tout' (($j -match 'Donnees trouvees dans app\\donnees') -and (Test-Path "$Dossier\donnees\brut") -and -not (Test-Path "$Dossier\app\donnees"))
+  Write-Resultat 'rien n''est perdu : les reglages et le fichier temoin sont la' ((Get-Texte "$Dossier\donnees\temoin.txt") -match 'mes donnees' -and (Get-Texte "$Dossier\donnees\config.json") -eq $avantCfg)
 
   # ---------- 5. Desinstallation complete ----------
   '5. Desinstallation'

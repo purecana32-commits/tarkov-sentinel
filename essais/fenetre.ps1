@@ -12,6 +12,13 @@ param(
   [int]$Port = 7431
 )
 $ErrorActionPreference = 'Stop'
+# Garde-fous, avant toute chose. Ces essais remettent a zero les donnees du dossier -Travail : jamais pendant que le jeu
+# tourne, et jamais dans un Tarkov Sentinel installe pour de vrai. Le chemin est mis au propre (ni "\" a la fin, ni chemin relatif),
+# sinon les controles "est-ce bien mon programme d'essai ?" ne reconnaissent plus rien.
+if (@(Get-Process | Where-Object { $_.ProcessName -eq 'EscapeFromTarkov' }).Count -gt 0) { throw 'Le jeu est ouvert : pas d''essai pendant que le jeu tourne.' }
+$Travail = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Travail).TrimEnd('\')
+if ($Travail.Length -lt 4) { throw '-Travail ne peut pas etre la racine d''un disque.' }
+if ((Test-Path -LiteralPath "$Travail\Desinstaller.exe") -or (Test-Path -LiteralPath "$Travail\installation.txt") -or $Travail -like "$env:LOCALAPPDATA\Programs\*") { throw "-Travail est un Tarkov Sentinel installe pour de vrai : pas d'essai dedans ($Travail)" }
 $Ici = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Url = "http://localhost:$Port"
 $Titre = 'Essai BT fenetre'
@@ -79,6 +86,8 @@ function Stop-Essai {
 }
 
 # ---------- Depart propre ----------
+# Rien n'est efface avant d'etre sur que -Travail est bien une copie d'essai (elle a le programme).
+if (-not (Test-Path -LiteralPath "$Travail\app\TarkovSentinel.exe")) { throw "pas de programme dans $Travail\app" }
 Stop-Essai
 New-Item -ItemType Directory -Force "$Travail\captures", "$Travail\logs" | Out-Null
 Remove-Item "$Travail\logs\*" -Recurse -Force -ErrorAction SilentlyContinue
