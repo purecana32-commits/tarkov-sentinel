@@ -65,7 +65,7 @@ Il n'y a rien à régler, tout se fait tout seul :
 Pour vérifier que le fichier est bien celui d'origine, compare son empreinte SHA-256 avec celle écrite sur la page de téléchargement :
 
 ```powershell
-Get-FileHash .\TarkovSentinel-Setup-1.7.exe
+Get-FileHash .\TarkovSentinel-Setup-1.7.1.exe
 ```
 
 Il te faut : Windows 10 ou 11 (64 bits), et le jeu **en français**.
@@ -128,7 +128,7 @@ Le code est public ici : tout le monde peut vérifier.
 - Tout est en français. La lecture des listes (quêtes, sorties) a été réglée sur un écran 2560×1440 avec le jeu en français. Sur un autre écran ou dans une autre langue, ce n'est pas vérifié.
 - Le programme ne voit pas ton inventaire, ton argent, ni le niveau de tes marchands : c'est toi qui lui dis.
 - Les trajets sont en ligne droite : il ne connaît pas les murs.
-- L'ordre des quêtes est un conseil, calculé avec ce que les données publiques disent : il ne connaît ni ton niveau de jeu, ni ton équipement, ni les joueurs en face. Le plan numéroté (version 1.7) a passé tous les essais, mais n'a pas encore servi dans un vrai raid.
+- L'ordre des quêtes est un conseil, calculé avec ce que les données publiques disent : il ne connaît ni ton niveau de jeu, ni ton équipement, ni les joueurs en face. La version 1.7 a tourné pendant 7 vrais raids le 28 décembre 2026, sur un seul PC, sans erreur au journal ; personne d'autre n'a encore dit si le plan numéroté aide vraiment.
 - Phare et Rues de Tarkov n'ont pas d'image satellite : le plan dessiné reste pour ces deux cartes.
 - Le labo, Le labyrinthe et Brise-glace n'ont pas de plan dessiné : sans Internet la première fois, on ne voit que les marques.
 - End of the Line n'est pas dans le programme : les données publiques ne donnent ni son image ni ses sorties.
