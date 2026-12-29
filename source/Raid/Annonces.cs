@@ -17,18 +17,19 @@ public static class Annonces
     static string Court(string t, int n) { t = (t ?? "").Trim(); return t.Length <= n ? t : t.Substring(0, n - 1).TrimEnd() + "…"; }
 
     /// <summary>Après une capture : danger, objectifs validés, repère le plus proche, puis où est ta cible.</summary>
-    public static void Position(Pos p, List<string> valides, List<string> butins, string danger)
+    public static void Position(Pos p, List<string> valides, List<string> butins, string danger, string aRendre = null)
     {
         var sb = new StringBuilder();
         // En PvP (réglage « voix courte ») : seulement l'essentiel, pour ne pas couvrir le son du jeu.
         bool court = Etat.Pvp && Program.Cfg.VoixCourtePvp;
         if (danger != null) sb.Append(danger).Append(' ');
-        CibleInfo cible; string carteId; DateTime? debut; bool enCours; (bool Sol, int Vertical, double? Bord) zone; ListeSorties liste;
-        lock (Etat.Verrou) { cible = Etat.Cible; carteId = Etat.CarteId; debut = Etat.Debut; enCours = Etat.RaidEnCours; zone = Guide.Zone(cible, p); liste = Etat.Sorties; }
+        CibleInfo cible; string carteId; DateTime? debut; bool enCours; (bool Sol, int Vertical, double? Bord) zone; ListeSorties liste; bool spt;
+        lock (Etat.Verrou) { cible = Etat.Cible; carteId = Etat.CarteId; debut = Etat.Debut; enCours = Etat.RaidEnCours; zone = Guide.Zone(cible, p); liste = Etat.Sorties; spt = Etat.Mode == "SPT"; }
         Donnees.Cartes.TryGetValue(carteId ?? "", out var carte);
         // Tu vas vers une sortie choisie à la main qui n'est pas dans ta liste de ce raid : on le redit à chaque capture.
         if (HorsListe(cible, liste)) sb.Append("Attention : ").Append(cible.Nom).Append(" n'est pas dans ta liste de sorties. ");
         foreach (var n in valides) sb.Append("Objectif validé : ").Append(n).Append(". ");
+        if (!string.IsNullOrEmpty(aRendre)) sb.Append(aRendre).Append(' ');
         if (butins != null && butins.Count > 0) sb.Append("Butin ici : ").Append(string.Join(", ", butins.Take(2))).Append(". Fouille. ");
         if (!court && carte != null && carte.Reperes.Count > 0)
         {
@@ -38,7 +39,8 @@ public static class Annonces
         if (cible != null) sb.Append(VersCible(p, cible, court, zone)).Append(DireSecours(cible));
         else if (enCours) sb.Append("Choisis une sortie sur la carte. ");
         sb.Append(CleObligatoire(cible));
-        if (enCours && carte != null && debut != null)
+        // En SPT la durée d'un raid n'est pas celle du jeu officiel : on ne parle pas du temps qui reste.
+        if (enCours && carte != null && debut != null && !spt)
         {
             double reste = carte.Duree - (DateTime.Now - debut.Value).TotalMinutes;
             if (reste > 0 && reste < 10) sb.Append("Il reste ").Append((int)Math.Ceiling(reste)).Append(" minutes.");
@@ -123,10 +125,11 @@ public static class Annonces
         return "Attention, clé obligatoire : " + string.Join(" et ", obj.Cles) + ". Si tu ne l'as pas, dis-le sur l'écran. ";
     }
 
-    public static void FinDeRaid(List<string> sorties, bool quetesActives)
+    public static void FinDeRaid(List<string> sorties, bool quetesActives, string aRendre = null)
     {
         var sb = new StringBuilder("Raid fini. ");
         foreach (var n in sorties) sb.Append("Sortie comptée pour ").Append(n).Append(". ");
+        if (!string.IsNullOrEmpty(aRendre)) sb.Append(aRendre).Append(' ');
         if (quetesActives) sb.Append("Pour mettre tes quêtes à jour : ouvre Personnage, puis Quêtes, et appuie sur ").Append(string.IsNullOrEmpty(Etat.ToucheNom) ? "ta touche de capture" : Etat.ToucheNom).Append('.');
         Voix.Dire(sb.ToString());
     }
@@ -141,8 +144,8 @@ public static class Annonces
             Sante.Battement("horloge du raid");
             try
             {
-                DateTime? debut, derniere; string carteId; bool enCours;
-                lock (Etat.Verrou) { enCours = Etat.RaidEnCours; debut = Etat.Debut; derniere = Etat.Position?.T; carteId = Etat.CarteId; }
+                DateTime? debut, derniere; string carteId; bool enCours, spt;
+                lock (Etat.Verrou) { enCours = Etat.RaidEnCours; debut = Etat.Debut; derniere = Etat.Position?.T; carteId = Etat.CarteId; spt = Etat.Mode == "SPT"; }
                 if (!enCours || debut == null) continue;
                 var now = DateTime.Now;
                 // Rappel : pas de capture depuis un moment, donc la carte ne sait plus où tu es.
@@ -152,8 +155,9 @@ public static class Annonces
                 if (Donnees.Cartes.TryGetValue(carteId ?? "", out var carte))
                 {
                     double reste = carte.Duree - (now - debut.Value).TotalMinutes;
+                    // En SPT la durée d'un raid n'est pas celle du jeu officiel : pas d'annonce « il reste N minutes ».
                     foreach (int seuil in new[] { 10, 5, 2 })
-                        if (reste <= seuil && reste > seuil - 1 && PasEncoreDit(seuil.ToString()))
+                        if (!spt && reste <= seuil && reste > seuil - 1 && PasEncoreDit(seuil.ToString()))
                             Voix.Dire("Attention, il reste " + seuil + " minutes. Va vers ta sortie.");
                     AlerteDepart(carte, debut.Value, reste, now);
                 }

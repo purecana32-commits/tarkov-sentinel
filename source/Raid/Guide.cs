@@ -71,7 +71,11 @@ public static class Guide
             foreach (var (q, o, pt) in Restants(p.Carte))
             {
                 if (o.Type != "visit" || !Dedans(pt, p)) continue;
-                if (Etat.CochesDuMode().Add(o.Id)) { faits.Add(q.Nom); Etat.OublierAvancee(o.Id); }
+                if (!Etat.CochesDuMode().Add(o.Id)) continue;
+                faits.Add(q.Nom); Etat.OublierAvancee(o.Id);
+                // C'était la cible choisie à la main : elle est faite, le guide reprend la suite (comme quand tu la coches toi-même).
+                var c = Etat.Cible;
+                if (c != null && !c.Auto && c.Type == "quete" && c.Id == o.Id) Etat.Cible = null;
             }
         }
         return faits;
@@ -392,7 +396,11 @@ public static class Guide
 
     /// <summary>Refait le trajet conseillé, et le choix du guide automatique (la première étape du trajet).
     /// Une cible choisie à la main n'est jamais remplacée. Renvoie true si quelque chose a changé.</summary>
-    public static bool Recalculer()
+    public static bool Recalculer() => Recalculer(out _, true);
+
+    /// <summary>Le même calcul. Avec parler = false, la phrase « Quête prête à rendre » n'est pas dite ici : elle est rendue
+    /// à l'appelant, qui la met dans sa propre annonce. Deux phrases dites coup sur coup se coupent : la première n'était jamais entendue.</summary>
+    public static bool Recalculer(out string aRendre, bool parler)
     {
         string dire;
         bool change;
@@ -416,7 +424,8 @@ public static class Guide
                 if (!Pareil(c, n)) { Etat.Cible = n; change = true; }
             }
         }
-        if (dire != null) { Voix.Dire(dire); lock (Etat.Verrou) { Etat.LectureT = DateTime.Now; Etat.LectureTexte = "🎁 " + dire; } change = true; }
+        aRendre = dire;
+        if (dire != null) { if (parler) Voix.Dire(dire); lock (Etat.Verrou) { Etat.LectureT = DateTime.Now; Etat.LectureTexte = "🎁 " + dire; } change = true; }
         return change;
     }
 }

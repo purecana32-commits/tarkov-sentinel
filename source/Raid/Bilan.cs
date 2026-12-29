@@ -59,6 +59,24 @@ public static class Bilan
                     Journal.Ecrire("bilan : sortie retirée (mort) : " + Journal.NomObjectif(id));
                 }
             }
+            // Tu avais répondu « Mort » par erreur, puis « Sorti vivant » : la sortie retirée est comptée de nouveau.
+            else if (vivant && r.SortieRetiree && r.Mode == Etat.Mode)
+            {
+                r.SortieRetiree = false;
+                foreach (var id in r.SortieObjs)
+                {
+                    if (!Donnees.Objectifs.TryGetValue(id, out var o) || Etat.EstCoche(id)) continue;
+                    if (o.Nb > 1)
+                    {
+                        var cp = Etat.CompteursDuMode(); int n = (cp.TryGetValue(id, out var n0) ? n0 : 0) + 1;
+                        cp[id] = Math.Min(n, o.Nb);
+                        if (n >= o.Nb) Etat.CochesDuMode().Add(id);
+                    }
+                    else Etat.CochesDuMode().Add(id);
+                    Etat.OublierAvancee(id);
+                    Journal.Ecrire("bilan : sortie comptée de nouveau (sorti vivant) : " + Journal.NomObjectif(id));
+                }
+            }
             r.Vivant = vivant;
             Journal.Ecrire(qui + " : raid de " + r.Debut.ToString("HH:mm") + " -> " + (vivant ? "sorti vivant" : "mort"));
             return true;

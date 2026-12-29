@@ -18,8 +18,15 @@ public static class Suivi
     public static void NouvelleCapture(string fichier, bool annoncer)
     {
         var p = Captures.Analyser(fichier);
-        if (p == null && Captures.EstMenu(fichier)) { Lecteur.Demander(fichier); return; }
-        if (p == null) { Etat.DernierNomInconnu = Path.GetFileName(fichier); Etat.Publier(); return; }
+        if (p == null && Captures.EstMenu(fichier)) { OublierNomInconnu(); Lecteur.Demander(fichier); return; }
+        if (p == null)
+        {
+            // Un nom que le jeu ne donne pas d'habitude : on le dit (page et journal), une seule fois par nom.
+            string nom = Path.GetFileName(fichier);
+            if (Etat.DernierNomInconnu != nom) Journal.Ecrire("capture : nom pas compris : " + nom);
+            Etat.DernierNomInconnu = nom; Etat.Publier(); return;
+        }
+        OublierNomInconnu();
         if (p.X == 0 && p.Y == 0 && p.Z == 0) return;
         lock (Etat.Verrou)
         {
@@ -35,13 +42,22 @@ public static class Suivi
         // Ta position suffit à valider un objectif « va à tel endroit » ; puis le guide choisit la suite.
         var valides = Guide.ValiderVisites(p);
         var butins = Guide.ValiderButin(p);
-        Guide.Recalculer();
+        // « Quête prête à rendre » est dite dans la même annonce que la position : dite à part, la phrase suivante la coupait.
+        Guide.Recalculer(out string aRendre, parler: false);
         string danger = AlerteDanger(p);
         Etat.Publier(valides.Count > 0 || butins.Count > 0);
         NoterCapture(p, valides, butins, danger);
-        if (annoncer) Annonces.Position(p, valides, butins, danger);
+        if (annoncer) Annonces.Position(p, valides, butins, danger, aRendre);
+        else if (aRendre != null) Voix.Dire(aRendre);
         // Ta liste de sorties est peut-être sur cette image (touche O deux fois, puis capture) : on y regarde en arrière-plan.
         if (annoncer) LecteurSorties.Demander(fichier, p);
+    }
+
+    /// <summary>Une capture vient d'être comprise : l'avertissement « je ne comprends pas son nom » n'a plus lieu d'être.</summary>
+    static void OublierNomInconnu()
+    {
+        if (Etat.DernierNomInconnu == "") return;
+        Etat.DernierNomInconnu = ""; Etat.Publier();
     }
 
     /// <summary>Zone minée : dedans, tout près, ou sur le trait droit vers la cible.</summary>
@@ -91,11 +107,13 @@ public static class Suivi
             var sorties = Guide.ValiderSortie().Distinct().ToList();
             Bilan.Fin(Guide.SortieObjs);
             Journal.Ecrire("fin de raid : " + (sorties.Count > 0 ? "sortie comptée pour " + string.Join(", ", sorties) : "aucune sortie comptée"));
+            // La sortie comptée peut finir une quête : les deux messages restent à l'écran, et la voix dit tout en une seule annonce.
+            Guide.Recalculer(out string aRendre, parler: false);
             if (sorties.Count > 0)
-                lock (Etat.Verrou) { Etat.LectureT = DateTime.Now; Etat.LectureTexte = "🚪 Sortie comptée pour " + string.Join(", ", sorties) + ". Si tu es mort avant de sortir, décoche-la."; }
-            Guide.Recalculer();
+                lock (Etat.Verrou) { Etat.LectureT = DateTime.Now; Etat.LectureTexte = "🚪 Sortie comptée pour " + string.Join(", ", sorties) + ". Si tu es mort avant de sortir, décoche-la." + (aRendre != null ? " 🎁 " + aRendre : ""); }
             Etat.Publier(true);
-            if (actives || sorties.Count > 0) Annonces.FinDeRaid(sorties, actives);
+            if (actives || sorties.Count > 0) Annonces.FinDeRaid(sorties, actives, aRendre);
+            else if (aRendre != null) Voix.Dire(aRendre);
         }
         catch (Exception ex) { Journal.Erreur("bilan de fin de raid", ex); }
     }
