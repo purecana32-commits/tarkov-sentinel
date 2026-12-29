@@ -106,9 +106,10 @@ public static class LecteurSorties
 
     // ---------- Reconnaître les noms ----------
     /// <summary>Forme de comparaison : sans accents ni signes, en minuscules, et les caractères que le lecteur de texte confond
-    /// ramenés au même (o et 0 ; i, l et 1).</summary>
-    internal static string Canon(string s) => Lecteur.Norm(s).Replace('o', '0').Replace('i', '1').Replace('l', '1');
-    static string Chiffres(string s) => new string((s ?? "").Where(char.IsDigit).ToArray());
+    /// ramenés au même (o et 0 ; i, l et 1). Le zéro du jeu est barré : le lecteur de Windows le rend parfois « @ »
+    /// (vu pour de vrai sur Douanes : « ZB-1@13 », « ZB-I@II »), on le remet donc en zéro.</summary>
+    internal static string Canon(string s) => Lecteur.Norm((s ?? "").Replace('@', '0')).Replace('o', '0').Replace('i', '1').Replace('l', '1');
+    static string Chiffres(string s) => new string((s ?? "").Replace('@', '0').Where(char.IsDigit).ToArray());
     static string Court(string t) { t = (t ?? "").Trim(); return t.Length <= 60 ? t : t.Substring(0, 59) + "…"; }
 
     /// <summary>Les façons dont le jeu peut écrire le nom d'une sortie : en français, en anglais quand les données le donnent, sans la parenthèse

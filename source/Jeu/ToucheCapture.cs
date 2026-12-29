@@ -33,7 +33,7 @@ public static class ToucheCapture
         ["Home"] = "Début", ["End"] = "Fin", ["PageUp"] = "Page haut", ["PageDown"] = "Page bas", ["BackQuote"] = "²", ["Space"] = "Espace",
         ["LeftShift"] = "Maj gauche", ["RightShift"] = "Maj droite", ["LeftControl"] = "Ctrl gauche", ["RightControl"] = "Ctrl droite",
         ["LeftAlt"] = "Alt gauche", ["RightAlt"] = "Alt Gr", ["Mouse2"] = "clic molette", ["Mouse3"] = "bouton de côté de la souris (4)",
-        ["Mouse4"] = "bouton de côté de la souris (5)", ["CapsLock"] = "Verr. maj", ["Return"] = "Entrée", ["Backspace"] = "Retour arrière"
+        ["Mouse4"] = "bouton de côté de la souris (5)", ["Mouse Scroll"] = "molette de la souris", ["CapsLock"] = "Verr. maj", ["Return"] = "Entrée", ["Backspace"] = "Retour arrière"
     };
 
     static string Nom(string code)
@@ -65,13 +65,26 @@ public static class ToucheCapture
     /// <summary>Les touches de la commande « capture d'écran » dans ce texte (une liste par variante). null = commande absente.</summary>
     static List<List<string>> Variantes(string texte)
     {
-        var bloc = Regex.Match(texte, "\"keyName\"\\s*:\\s*\"MakeScreenshot\"[\\s\\S]{0,400}?\"pressType\"");
+        var bloc = Regex.Match(texte, "\"keyName\"\\s*:\\s*\"MakeScreenshot\"[\\s\\S]{0,800}?\"pressType\"");
         if (!bloc.Success) return null;
         var variantes = new List<List<string>>();
-        foreach (Match v in Regex.Matches(bloc.Value, "\"keyCode\"\\s*:\\s*\\[([^\\]]*)\\]"))
-            variantes.Add(Regex.Matches(v.Groups[1].Value, "\"([^\"]+)\"").Select(x => x.Groups[1].Value).ToList());
+        // Chaque variante est un petit bloc { … }. La molette de la souris n'est pas rangée avec les touches (« isAxis »,
+        // « axisName ») : on la compte comme une touche. Sinon une capture réglée sur la molette passerait pour « pas de
+        // touche », et le réglage automatique écrirait par-dessus le choix du joueur.
+        foreach (Match v in Regex.Matches(bloc.Value, "\\{[^{}]*\\}"))
+        {
+            var k = Regex.Match(v.Value, "\"keyCode\"\\s*:\\s*\\[([^\\]]*)\\]");
+            bool molette = Regex.IsMatch(v.Value, "\"isAxis\"\\s*:\\s*true") || Regex.IsMatch(v.Value, "\"axisName\"\\s*:\\s*\"[^\"]+\"");
+            if (!k.Success && !molette) continue;
+            var touches = Regex.Matches(k.Groups[1].Value, "\"([^\"]+)\"").Select(x => x.Groups[1].Value).ToList();
+            if (molette) touches.Add(Molette);
+            variantes.Add(touches);
+        }
         return variantes;
     }
+
+    /// <summary>Le nom que le jeu donne à la molette de la souris dans son fichier de commandes.</summary>
+    const string Molette = "Mouse Scroll";
 
     /// <summary>Une variante qui marche : elle a une touche, et ce n'est pas « Impr. écran » toute seule (le jeu l'ignore chez beaucoup de joueurs).</summary>
     static bool Bonne(List<string> v) => v.Count > 0 && !(v.Count == 1 && v[0].Equals("SysReq", StringComparison.OrdinalIgnoreCase));
@@ -119,6 +132,7 @@ public static class ToucheCapture
 
     /// <summary>Les fichiers déjà refusés (protégés en écriture, forme inconnue…) : on ne réessaie pas tant qu'ils n'ont pas changé.</summary>
     static readonly Dictionary<string, DateTime> refuses = new(StringComparer.OrdinalIgnoreCase);
+    static readonly object unReglage = new();
 
     /// <summary>Le jeu (officiel ou SPT) est-il ouvert ? On regarde seulement la liste des programmes lancés que Windows donne
     /// à tout le monde : le processus du jeu n'est jamais ouvert.</summary>
@@ -160,6 +174,8 @@ public static class ToucheCapture
     public static bool ReglerToutSeul()
     {
         if (!Program.Cfg.ReglerCapture || (Program.Test && !EnEssai)) return false;
+        // Un seul réglage à la fois : la demande de la page et le passage régulier peuvent tomber au même instant.
+        if (!Monitor.TryEnter(unReglage)) return false;
         bool fait = false;
         try
         {
@@ -170,6 +186,7 @@ public static class ToucheCapture
                 catch (Exception ex) { Refuser(fichier, "touche de capture : je n'ai pas pu régler " + ou + " (" + ex.Message.Split('\n')[0].Trim() + "). À faire à la main dans le jeu : Paramètres, Commandes, « Capture d'écran »."); }
         }
         catch (Exception ex) { Journal.Erreur("réglage de la touche de capture", ex); }
+        finally { Monitor.Exit(unReglage); }
         if (fait) { fichierVu = default; Lire(); Etat.Publier(); }
         return fait;
     }

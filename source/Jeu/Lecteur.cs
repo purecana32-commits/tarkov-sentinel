@@ -52,15 +52,26 @@ public static class Lecteur
     public static void Demander(string fichier)
     {
         lock (demandes) if (!demandes.Add(fichier)) return;
-        Task.Run(() =>
+        Task.Run(() => LireUne(fichier));
+    }
+
+    static void LireUne(string fichier)
+    {
+        lock (unSeul)
         {
-            lock (unSeul)
-            {
-                try { Lire(fichier); }
-                catch (Exception ex) { Etat.InfoTaches = "Lecture de la liste des quêtes : erreur (" + ex.Message + ")"; Etat.Publier(); }
-                finally { lock (demandes) demandes.Remove(fichier); }
-            }
-        });
+            try { Lire(fichier); }
+            catch (Exception ex) { Etat.InfoTaches = "Lecture de la liste des quêtes : erreur (" + ex.Message + ")"; Etat.Publier(); }
+            finally { lock (demandes) demandes.Remove(fichier); }
+        }
+    }
+
+    /// <summary>Plusieurs captures d'un coup : une seule tâche les lit l'une après l'autre, dans l'ordre donné.
+    /// (Une tâche par capture : rien ne garantissait que la plus vieille passe avant la plus récente.)</summary>
+    public static void DemanderDansLOrdre(IEnumerable<string> fichiers)
+    {
+        var aLire = new List<string>();
+        lock (demandes) foreach (var f in fichiers) if (demandes.Add(f)) aLire.Add(f);
+        if (aLire.Count > 0) Task.Run(() => { foreach (var f in aLire) LireUne(f); });
     }
 
     /// <summary>Cette capture attend d'être lue, ou est en train de l'être : le ménage n'y touche pas.</summary>
@@ -70,7 +81,7 @@ public static class Lecteur
     public static int Relire()
     {
         var l = Captures.Menus().Take(6).Select(f => f.FullName).Reverse().ToList();
-        foreach (var f in l) Demander(f);
+        DemanderDansLOrdre(l);
         return l.Count;
     }
 

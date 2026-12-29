@@ -27,8 +27,21 @@ public static class Captures
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Escape from Tarkov", "Screenshots");
     }
 
-    /// <summary>Capture faite dans les menus : le jeu ne met pas de position dans son nom.</summary>
-    public static bool EstMenu(string fichier) => ReMenu.IsMatch(Path.GetFileName(fichier));
+    /// <summary>Capture faite dans les menus : le jeu ne met pas de position dans son nom. Pareil quand le jeu nomme
+    /// une capture sans position complète (vu pour de vrai : « 2026-12-28[06-35]_2.01 (0).png »).</summary>
+    public static bool EstMenu(string fichier)
+    {
+        string nom = Path.GetFileName(fichier);
+        return ReMenu.IsMatch(nom) || (RePosition.IsMatch(nom) && NbNombres(nom) < 3);
+    }
+
+    /// <summary>Combien de nombres le jeu a écrits après l'heure dans le nom d'une capture. Il en faut trois pour une position.</summary>
+    static int NbNombres(string nom)
+    {
+        nom = Path.GetFileNameWithoutExtension(nom);
+        int c = nom.IndexOf(']');
+        return c < 0 ? 0 : ReNombre.Matches(ReNumero.Replace(nom.Substring(c + 1), "")).Count;
+    }
 
     /// <summary>Lit la position et la direction du regard écrites dans le nom du fichier. null si le nom n'en contient pas.</summary>
     public static Pos Analyser(string chemin)
@@ -64,7 +77,7 @@ public static class Captures
         Images().Where(f => RePosition.IsMatch(f.Name) && Analyser(f.FullName) != null && (depuis == null || f.CreationTime >= depuis.Value)).ToList();
 
     /// <summary>Les captures faites dans les menus, de la plus récente à la plus vieille.</summary>
-    public static List<FileInfo> Menus() => Images().Where(f => ReMenu.IsMatch(f.Name)).OrderByDescending(f => f.CreationTime).ToList();
+    public static List<FileInfo> Menus() => Images().Where(f => EstMenu(f.Name)).OrderByDescending(f => f.CreationTime).ToList();
 
     public static (int positions, int menus, long octets) Compter()
     {
@@ -73,6 +86,20 @@ public static class Captures
     }
 
     // ---------- Ménage ----------
+    static bool sansCorbeilleDit;
+
+    /// <summary>Ce dossier est-il sur un disque dur de ce PC (qui a une corbeille) ? Un partage réseau ou un disque amovible : non.</summary>
+    static bool AUneCorbeille(string dossier)
+    {
+        try
+        {
+            string racine = Path.GetPathRoot(Path.GetFullPath(dossier));
+            if (string.IsNullOrEmpty(racine) || racine.StartsWith(@"\\", StringComparison.Ordinal)) return false;
+            return new DriveInfo(racine).DriveType == DriveType.Fixed;
+        }
+        catch { return false; }
+    }
+
     /// <summary>Retire des captures du dossier : à la corbeille de Windows, ou effacées pour de bon si tu l'as choisi dans
     /// les réglages. Aucune fenêtre ne s'ouvre. Renvoie ce qui est vraiment parti.</summary>
     static (int n, long octets) Jeter(List<FileInfo> l, string raison)
@@ -81,6 +108,17 @@ public static class Captures
         // Les tailles se notent avant : une fois le fichier parti, on ne peut plus les demander.
         var tailles = l.ToDictionary(f => f.FullName, f => { try { return f.Length; } catch { return 0L; } }, StringComparer.OrdinalIgnoreCase);
         bool pourDeBon = Program.Cfg.CapturesDefinitif;
+        // Un dossier sur le réseau ou sur une clé USB n'a pas toujours de corbeille : Windows y efface alors pour de bon,
+        // sans rien dire. Tant que tu n'as pas choisi « pour de bon », on n'enlève donc rien à cet endroit.
+        if (!pourDeBon && !AUneCorbeille(Dossier()))
+        {
+            if (!sansCorbeilleDit)
+            {
+                sansCorbeilleDit = true;
+                Journal.Ecrire("ménage : le dossier des captures est sur un disque sans corbeille sûre (réseau ou amovible) : je n'enlève rien. Pour les enlever quand même, choisis dans les réglages d'effacer les captures pour de bon.");
+            }
+            return (0, 0);
+        }
         try
         {
             if (pourDeBon) foreach (var f in l) { try { File.Delete(f.FullName); } catch { } }
@@ -209,8 +247,8 @@ public static class Captures
             var recent = fichiers.Select(f => (f, t: File.GetCreationTime(f))).Where(x => x.t >= debut.Value).OrderBy(x => x.t).Select(x => x.f).ToList();
             foreach (var f in recent) Suivi.NouvelleCapture(f, f == recent.Last());
         }
-        foreach (var x in fichiers.Where(EstMenu).Select(f => (f, t: File.GetCreationTime(f)))
-            .Where(x => x.t > vue && (DateTime.Now - x.t).TotalHours < HeuresMenuPasLu).OrderBy(x => x.t)) Lecteur.Demander(x.f);
+        Lecteur.DemanderDansLOrdre(fichiers.Where(EstMenu).Select(f => (f, t: File.GetCreationTime(f)))
+            .Where(x => x.t > vue && (DateTime.Now - x.t).TotalHours < HeuresMenuPasLu).OrderBy(x => x.t).Select(x => x.f).ToList());
     }
 
     static void Entretenir()
