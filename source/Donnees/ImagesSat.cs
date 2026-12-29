@@ -75,7 +75,12 @@ public static class ImagesSat
         if (absentes.TryGetValue(id, out var quand) && (DateTime.Now - quand).TotalMinutes < 60) return Results.NotFound();
         byte[] o;
         await guichet.WaitAsync();
-        try { o = await Chercher(cle, modele, z, x, y); }
+        try
+        {
+            // Vingt secondes au plus par image : une connexion qui reste muette ne garde plus sa place au guichet pour toujours.
+            using var limite = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            o = await Chercher(cle, modele, z, x, y, limite.Token);
+        }
         catch (Exception) { return Results.StatusCode(502); }   // pas d'Internet, ou le site ne répond pas : on réessaiera
         finally { guichet.Release(); }
         if (!EstPng(o)) { absentes[id] = DateTime.Now; return Results.NotFound(); }
@@ -84,7 +89,7 @@ public static class ImagesSat
     }
 
     /// <summary>Va chercher une image. null = elle n'existe pas ; une erreur = pas de réponse (Internet coupé).</summary>
-    static async Task<byte[]> Chercher(string cle, string modele, int z, int x, int y)
+    static async Task<byte[]> Chercher(string cle, string modele, int z, int x, int y, CancellationToken limite)
     {
         if (Force != null)
         {
@@ -93,11 +98,11 @@ public static class ImagesSat
             return File.Exists(f) ? await File.ReadAllBytesAsync(f) : null;
         }
         string url = modele.Replace("{z}", z.ToString(CultureInfo.InvariantCulture)).Replace("{x}", x.ToString(CultureInfo.InvariantCulture)).Replace("{y}", y.ToString(CultureInfo.InvariantCulture));
-        using var rep = await http.Value.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
+        using var rep = await http.Value.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, limite);
         if (rep.StatusCode == HttpStatusCode.NotFound || rep.StatusCode == HttpStatusCode.Forbidden || rep.StatusCode == HttpStatusCode.Gone) return null;
         rep.EnsureSuccessStatusCode();
         if (rep.Content.Headers.ContentLength > OctetsMaxImage) return null;
-        return await rep.Content.ReadAsByteArrayAsync();
+        return await rep.Content.ReadAsByteArrayAsync(limite);
     }
 
     /// <summary>Range l'image sur le disque : à côté d'abord, puis à sa place, pour ne jamais laisser une image à moitié écrite.</summary>

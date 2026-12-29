@@ -18,7 +18,7 @@ public static class Wiki
     static HttpClient Creer()
     {
         var h = new HttpClient(new HttpClientHandler { AutomaticDecompression = DecompressionMethods.All }) { Timeout = TimeSpan.FromSeconds(25) };
-        h.DefaultRequestHeaders.UserAgent.ParseAdd("TarkovSentinel/1.0 (application compagnon personnelle)");
+        h.DefaultRequestHeaders.UserAgent.ParseAdd("TarkovSentinel/" + Program.Version + " (application compagnon personnelle)");
         return h;
     }
 
@@ -98,6 +98,8 @@ public static class Wiki
     /// <summary>Prépare à l'avance la liste des photos des quêtes en cours, doucement (une page à la fois).</summary>
     public static void Prechauffer()
     {
+        // Pendant les essais, jamais d'Internet de sa propre initiative (une photo demandée par la page reste possible).
+        if (Program.Test) return;
         Task.Run(async () =>
         {
             try

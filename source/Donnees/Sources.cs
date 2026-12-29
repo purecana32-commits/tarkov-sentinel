@@ -59,13 +59,17 @@ public class Textes
         QuetesEn = Dico(src.Telecharge("tasks_en.json"));
         Marchands = Dico(src.Telecharge("traders_fr.json"));
         Objets = Dico(src.Telecharge("items_fr.json"));
-        Lieux = Dico(src.Reglable("lieux_fr.json"));
+        // Les deux fichiers que tu peux modifier (lieux_fr.json, sorties_fr.json) : une virgule oubliée ne doit pas empêcher
+        // le programme de démarrer. Fichier illisible : on le dit au journal et on prend les textes de départ.
+        try { Lieux = Dico(src.Reglable("lieux_fr.json")); }
+        catch (Exception ex) { Lieux = new(); Journal.Ecrire("ATTENTION : lieux_fr.json ne se lit pas (" + ex.Message.Split('\n')[0].Trim() + ") : je prends les noms de départ. Corrige le fichier, ou supprime-le : il sera reposé au prochain démarrage."); }
         // Les noms ajoutés par une version plus récente du programme (les salles du Labo…) : le fichier modifiable
         // d'une installation plus ancienne ne les a pas. Ce qui est écrit dans le fichier modifiable passe toujours avant.
         try { foreach (var kv in Dico(Path.Combine(AppContext.BaseDirectory, "depart", "lieux_fr.json"))) Lieux.TryAdd(kv.Key, kv.Value); }
         catch (Exception) { /* fichier de départ abîmé : ce n'est qu'un complément, on s'en passe */ }
         LireTraductions(src.Prepare("a_traduire.txt"), src.Prepare("trad.txt"));
-        LireSorties(src.Reglable("sorties_fr.json"));
+        try { LireSorties(src.Reglable("sorties_fr.json")); }
+        catch (Exception ex) { Journal.Ecrire("ATTENTION : sorties_fr.json ne se lit pas (" + ex.Message.Split('\n')[0].Trim() + ") : je prends les conditions de départ. Corrige le fichier, ou supprime-le : il sera reposé au prochain démarrage."); }
         // Pareil pour les conditions des sorties des cartes ajoutées par une version plus récente (Le labo, Brise-glace…).
         LireSorties(Path.Combine(AppContext.BaseDirectory, "depart", "sorties_fr.json"), completer: true);
     }

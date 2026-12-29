@@ -206,9 +206,9 @@ public static class Donnees
             if (pve.Cartes.Cartes.Count == 0 || pve.Quetes.Quetes.Count == 0 || pvp.Cartes.Cartes.Count == 0 || pvp.Quetes.Quetes.Count == 0)
                 throw new InvalidDataException("Les données reçues sont vides : je garde les anciennes.");
             Directory.CreateDirectory(Path.Combine(Dossier, "cartes")); Directory.CreateDirectory(DossierPvp);
-            foreach (var f in Directory.GetFiles(Path.Combine(neufs, "cartes"))) File.Copy(f, Path.Combine(Dossier, "cartes", Path.GetFileName(f)), true);
-            foreach (var f in Directory.GetFiles(neufs)) File.Copy(f, Path.Combine(Dossier, "brut", Path.GetFileName(f)), true);
-            foreach (var f in Directory.GetFiles(Path.Combine(neufs, "regular"))) File.Copy(f, Path.Combine(DossierPvp, Path.GetFileName(f)), true);
+            foreach (var f in Directory.GetFiles(Path.Combine(neufs, "cartes"))) Poser(f, Path.Combine(Dossier, "cartes", Path.GetFileName(f)));
+            foreach (var f in Directory.GetFiles(neufs)) Poser(f, Path.Combine(Dossier, "brut", Path.GetFileName(f)));
+            foreach (var f in Directory.GetFiles(Path.Combine(neufs, "regular"))) Poser(f, Path.Combine(DossierPvp, Path.GetFileName(f)));
             pvpLa = true; jeuRate = null;
             string jeu = JeuPour(Etat.Mode);
             Appliquer(jeu == "regular" ? pvp : pve, jeu);
@@ -242,7 +242,7 @@ public static class Donnees
                 var pvp = Lire(new Sources(Dossier, neufs, "regular"));
                 if (pvp.Cartes.Cartes.Count == 0 || pvp.Quetes.Quetes.Count == 0) throw new InvalidDataException("les données reçues sont vides");
                 Directory.CreateDirectory(DossierPvp);
-                foreach (var f in Directory.GetFiles(Path.Combine(neufs, "regular"))) File.Copy(f, Path.Combine(DossierPvp, Path.GetFileName(f)), true);
+                foreach (var f in Directory.GetFiles(Path.Combine(neufs, "regular"))) Poser(f, Path.Combine(DossierPvp, Path.GetFileName(f)));
                 pvpLa = true; jeuRate = null;
                 Journal.Ecrire("données du PvP téléchargées (" + pvp.Quetes.Quetes.Count + " quêtes, " + pvp.Cartes.Cartes.Count + " cartes) : en PvP, le programme s'en sert maintenant");
             }
@@ -284,8 +284,17 @@ public static class Donnees
     static HttpClient Client()
     {
         var http = new HttpClient(new HttpClientHandler { AutomaticDecompression = DecompressionMethods.All }) { Timeout = TimeSpan.FromSeconds(90) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("TarkovSentinel/1.0");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("TarkovSentinel/" + Program.Version);
         return http;
+    }
+
+    /// <summary>Met un fichier neuf à sa place : copié à côté d'abord, puis mis d'un seul coup. Une coupure de courant au
+    /// mauvais moment ne laisse jamais un fichier de données à moitié écrit (le programme ne démarrerait plus).</summary>
+    static void Poser(string neuf, string place)
+    {
+        string aCote = place + ".tmp";
+        File.Copy(neuf, aCote, true);
+        File.Move(aCote, place, true);
     }
 
     /// <summary>Un fichier de données : sur Internet, ou dans le dossier source pendant les essais.</summary>
