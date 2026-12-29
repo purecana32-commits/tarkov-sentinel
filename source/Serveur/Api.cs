@@ -67,7 +67,8 @@ public static class Api
         try { return await JsonNode.ParseAsync(ctx.Request.Body) ?? new JsonObject(); } catch { return new JsonObject(); }
     }
     static string Txt(JsonNode j, string p) { try { return j?[p]?.GetValue<string>(); } catch { return null; } }
-    static double? Nb(JsonNode j, string p) { try { return j?[p]?.GetValue<double>(); } catch { return null; } }
+    // Un nombre qui n'en est pas un (infini, démesuré) est refusé : il ne pourrait plus être écrit dans l'état ni dans le fichier.
+    static double? Nb(JsonNode j, string p) { try { return j?[p]?.GetValue<double>() is double v && double.IsFinite(v) && Math.Abs(v) < 1e15 ? v : null; } catch { return null; } }
     static bool? Bo(JsonNode j, string p) { try { return j?[p]?.GetValue<bool>(); } catch { return null; } }
 
     /// <summary>Pour le journal : le geste vient-il de l'écran du PC ou du téléphone ?</summary>
@@ -96,7 +97,9 @@ public static class Api
                 {
                     string obj = Txt(j, "obj");
                     if (obj != null && obj.Length > 300) obj = obj.Substring(0, 300);
-                    Etat.Cible = new CibleInfo { Type = Txt(j, "type") ?? "point", Id = id, Nom = Txt(j, "nom") ?? "Cible", Obj = obj, X = x.Value, Z = z.Value, Y = y ?? 0, AY = y != null };
+                    string nom = Txt(j, "nom") ?? "Cible";
+                    if (nom.Length > 120) nom = nom.Substring(0, 120);
+                    Etat.Cible = new CibleInfo { Type = Txt(j, "type") ?? "point", Id = id, Nom = nom, Obj = obj, X = x.Value, Z = z.Value, Y = y ?? 0, AY = y != null };
                 }
                 Journal.Ecrire(Qui(ctx) + " : " + (Etat.Cible == null ? "cible enlevée" : "cible choisie : " + Etat.Cible.Nom));
             }
@@ -287,8 +290,10 @@ public static class Api
         {
             if (!Serveur.DepuisLePc(ctx)) return Interdit;
             var j = await Lire(ctx);
-            DateTime t = Nb(j, "depuis") is double ms ? DateTimeOffset.FromUnixTimeMilliseconds((long)ms).LocalDateTime : DateTime.Now;
-            if (t > DateTime.Now) t = DateTime.Now;
+            DateTime t = DateTime.Now;
+            // « depuis » : une date d'après 2001 et pas dans le futur ; tout le reste veut dire « maintenant ».
+            if (Nb(j, "depuis") is double ms && ms > 1e12 && ms < 1e14)
+                try { var d = DateTimeOffset.FromUnixTimeMilliseconds((long)ms).LocalDateTime; if (d < t) t = d; } catch { }
             lock (Etat.Verrou)
             {
                 if (Etat.RaidEnCours || Etat.Chargement) return Results.StatusCode(409);   // pas pendant un raid

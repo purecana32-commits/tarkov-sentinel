@@ -111,6 +111,10 @@ public static class Serveur
         string origine = ctx.Request.Headers["Origin"];
         if (hoteOk && !string.IsNullOrEmpty(origine))
             hoteOk = Uri.TryCreate(origine, UriKind.Absolute, out var uo) && uo.Host == hote && uo.Port == (ctx.Request.Host.Port ?? 80);
+        // Une image ou un script posé dans la page d'un autre site n'envoie pas d'« Origin », mais le navigateur dit quand même
+        // que la demande vient d'ailleurs : refusée aussi. Seul un lien suivi par toi vers la page (une navigation) passe.
+        string dOu = ctx.Request.Headers["Sec-Fetch-Site"];
+        if (hoteOk && dOu == "cross-site" && !(ctx.Request.Headers["Sec-Fetch-Mode"] == "navigate" && ctx.Request.Headers["Sec-Fetch-Dest"] == "document")) hoteOk = false;
         if (!hoteOk) { ctx.Response.StatusCode = 403; return; }
         // La page ne s'affiche jamais à l'intérieur d'un autre site, et un fichier est toujours servi sous son vrai type.
         ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
